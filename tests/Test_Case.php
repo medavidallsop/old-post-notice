@@ -1,0 +1,39 @@
+<?php
+
+declare( strict_types = 1 );
+
+namespace OPN\OldPostNotice\Tests;
+
+use Brain\Monkey;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\TestCase as PHPUnit_Test_Case;
+
+/**
+ * Base test case with Brain Monkey setup.
+ *
+ * @since 2.3.0
+ */
+abstract class Test_Case extends PHPUnit_Test_Case {
+
+	use MockeryPHPUnitIntegration;
+
+	/**
+	 * Set up before each test.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		Monkey\setUp();
+	}
+
+	/**
+	 * Tear down after each test.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		Monkey\tearDown();
+		parent::tearDown();
+	}
+}

@@ -5,7 +5,7 @@
  * Description: Automatically display a customizable notice on posts older than a set number of days.
  * Author: David Allsop
  * Author URI: https://davidallsop.com
- * Version: 2.2.2
+ * Version: 2.3.0
  * Requires PHP: 7.4
  * Requires at least: 5.5
  * Domain Path: /i18n/languages/
@@ -22,12 +22,11 @@ namespace OPN\OldPostNotice;
 
 defined( 'ABSPATH' ) or exit;
 
-require_once __DIR__ . '/vendor_prefixed/autoload.php';
+require_once __DIR__ . '/vendor-prefixed/autoload.php';
 require_once __DIR__ . '/vendor/autoload.php';
 
 use OPN\OldPostNotice\Enqueues;
 use OPN\OldPostNotice\Notice;
-use OPN\OldPostNotice\Posts;
 use OPN\OldPostNotice\Settings;
 use OPN\OldPostNotice\Lifecycle\Activator;
 use OPN\OldPostNotice\Lifecycle\Deactivator;
@@ -57,7 +56,7 @@ if ( ! class_exists( 'Old_Post_Notice' ) ) {
 		 * @var string
 		 * @since 2.0.0
 		 */
-		public $version = '2.2.2';
+		public $version = '2.3.0';
 
 		/**
 		 * Main instance of the plugin.
@@ -139,7 +138,6 @@ if ( ! class_exists( 'Old_Post_Notice' ) ) {
 		public function run(): void {
 			new Enqueues();
 			new Notice();
-			new Posts();
 			new Settings();
 		}
 	}

@@ -49,6 +49,23 @@ class Updater {
 				unset( $settings['nag'] );
 				update_option( 'old_post_notice_settings', $settings );
 			}
+
+			if ( version_compare( $version, '2.3.0', '<' ) ) {
+				// Remove dashboard admin extras retired in 2.3.0.
+				unset(
+					$settings['dashboard_page'],
+					$settings['dashboard_widget'],
+					$settings['dashboard_widget_posts'],
+					$settings['widget_dashboard']
+				);
+
+				// Preserve previous post-only behavior for existing installs.
+				if ( empty( $settings['post_types'] ) || ! is_array( $settings['post_types'] ) ) {
+					$settings['post_types'] = array( 'post' );
+				}
+
+				update_option( 'old_post_notice_settings', $settings );
+			}
 		}
 
 		update_option( 'old_post_notice_version', OLD_POST_NOTICE_PLUGIN_VERSION );

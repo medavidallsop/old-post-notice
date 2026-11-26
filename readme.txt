@@ -1,88 +1,91 @@
-=== Old Post Notice ===
+=== Old Post Notice - Display a notice on old posts ===
 Contributors: medavidallsop
 Donate link: https://github.com/sponsors/medavidallsop
-Tags: old post notice, outdated content alert, archive post management, post date notice, old post plugin
-Stable tag: 2.2.2
+Tags: outdated content, old posts, content notice, archive posts, post date
+Stable tag: 2.3.0
 Requires PHP: 7.4
 Requires at least: 5.5
 Tested up to: 6.9
 License: GNU General Public License v3.0
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Automatically display a customizable notice on posts older than a set number of days.
+Warn readers about outdated content by showing a customizable notice on old WordPress posts after a set number of days.
 
 == Description ==
 
-**Automatically display a customizable notice on posts older than a set number of days.**
+Help visitors spot stale blog posts and archive content before they rely on it. Old Post Notice automatically shows a customizable outdated-content notice on posts older than a threshold you choose — based on the published or last modified date.
 
-Keep your readers informed about outdated content with the Old Post Notice WordPress plugin. Perfect for blogs and websites with extensive archives, it automatically displays a customizable notice on posts older than a set number of days.
+Ideal for blogs, tutorials, news sites, and long-running archives where older articles can mislead readers.
 
-Ideal for managing archived posts, alerting visitors, and improving content engagement.
+The plugin is intentionally lightweight: configure the notice under **Settings → Old Post Notice**, enable it, and it appears on qualifying posts — without extra admin dashboards or per-post complexity.
 
-== ✨ Benefits ==
+== Benefits ==
 
 1. **Inform Readers About Outdated Content**
-Use the Old Post Notice plugin to alert visitors when a post is older than a set number of days, helping maintain trust and improve user experience on blogs and websites.
+Alert visitors when a post is older than a set number of days, helping maintain trust and improve user experience on blogs and websites.
 
 2. **Highlight Time-Sensitive Information**
-Perfect for news blogs, tutorials, or guides where information can become outdated. The notice can include the post's published or modified date to provide context.
+Perfect for news blogs, tutorials, or guides where information can become outdated. The notice can include the post's published or modified date as a clear last-updated style disclaimer.
 
-3. **Manage Archived Posts**
-Access a comprehensive dashboard page that lists all posts displaying the old post notice, giving you complete visibility and control over your archive content management.
+3. **Support Archive Content Management**
+Make older archive posts easier to understand at a glance by clearly marking content that may no longer be current.
 
 4. **Improve Blog Engagement**
 Encourage readers to explore newer posts by clearly marking older content, increasing page views and engagement on your site.
 
 5. **Customize Notices for Branding**
-Use default styling or custom CSS to match your blog's design, ensuring the old post notice fits seamlessly with your site's look and feel.
+Use default styling or custom CSS to match your blog's design, so the content notice fits seamlessly with your site's look and feel.
 
-== 📖 Example Use Case: Jane's Travel Blog ==
+== Example Use Case: Jane's Travel Blog ==
 
 Jane runs a popular WordPress travel blog with hundreds of posts spanning several years. She wants to alert readers to outdated content so visitors aren't misled by old information, like hotel prices or travel tips that have changed.
 
 By installing the Old Post Notice plugin, Jane can:
 
-- Automatically display a customizable old post notice on posts older than a set number of days.
+- Automatically display a customizable notice on old blog posts after a set number of days.
 - Include the published or modified date in the notice for context.
 - Style the notice with default colors or use custom CSS to match her blog design.
-- View and manage all posts with notices via the dashboard page and widget, making archive post management easy.
 
 This setup improves user experience, boosts blog engagement, and ensures that visitors are aware of outdated content, all while maintaining a polished, professional look on her WordPress site.
 
-== ⚡ Features ==
+== Features ==
 
-- Enable or disable the old post notice.
+- Enable or disable the outdated content notice.
+- Choose which post types show the notice (posts by default; pages and custom post types supported).
 - Customize the notice text and styling.
-- Insert the post's published or modified date into the notice.
+- Insert the date and singular post type label into the notice with `[date]` and `[post_type]`.
 - Set how many days old a post must be for the notice to appear.
-- Display notice based on published or modified dates.
+- Display the notice based on published or last modified dates.
 - Position the notice above or below post content.
 - Use default styling or custom CSS for full control.
 - Set background and text colors for the notice.
-- Add a dashboard page listing all posts with notices.
-- Add a dashboard widget showing selected posts with notices.
-- Replace or append to the default notice on individual posts.
-- Perfect for managing archived posts and keeping content up-to-date.
+- Keep archived posts clearer with a simple content freshness disclaimer.
 
-== 📚 Usage ==
+== Usage ==
 
 After installation, access the settings under **Settings > Old Post Notice**. Once enabled, the notice will appear on old posts according to your configured settings.
 
-== 🧑‍💻 Developer ==
-
-Created by [David Allsop](https://davidallsop.com). Additional details are available on the [project page](https://davidallsop.com/work/old-post-notice/).
-
 == Frequently Asked Questions ==
 
-= Can I replace or append to the default notice? =
+= How do I show a notice on old WordPress posts? =
 
-Yes. When editing old posts, you can set a notice and choose whether to replace the default notice or append to it.
+Install and activate the plugin, then go to **Settings → Old Post Notice**. Enable the notice, set the number of days, and save. Qualifying posts will show the notice automatically.
 
-This is a meta box, so it is compatible with both the Block and Classic editors. On the block editor, the meta box is at the bottom of the page.
+= Can I warn readers that content may be outdated? =
 
-= Can I see a list of posts displaying the old post notice? =
+Yes. That is the main purpose of the plugin. Write your own message (for example, that the information may be outdated) and optionally insert the date with `[date]` or the singular post type label with `[post_type]` (for example, Post or Page).
 
-Yes. You can view posts with the notice by enabling the dashboard page and/or the dashboard widget.
+= Can I show the notice on pages or custom post types? =
+
+Yes. In settings, choose the post types that should display the notice. Posts are selected by default.
+
+= Can the notice use the last modified date? =
+
+Yes. In settings, choose whether the age check and `[date]` placeholder use the published date or the last modified date.
+
+= Does this work automatically on all old posts? =
+
+Yes. Once enabled, the sitewide notice appears on singular items for your selected post types that meet your days threshold. There is no need to edit each item individually.
 
 = Can I set the colors? =
 
@@ -96,20 +99,10 @@ Yes. Set the styling option to None, then target the `old-post-notice` class in 
 
 Yes. You can use HTML tags in the notice text, including line breaks, formatting tags like `<strong>` and `<em>`, and other common HTML elements. The HTML is automatically sanitized for security, so safe tags like `<p>`, `<br>`, `<strong>`, and `<em>` are allowed, while potentially dangerous tags like `<script>` are removed.
 
-= Can I add content before an appended notice? =
-
-Yes. Use the `old_post_notice_before_append` filter hook to add content before an appended notice. For example, if you're appending links to newer posts to your default notice, you can add a general heading before the links with this hook.
-
-This will display: [Default notice] + "My Heading" + [Your appended notice].
-
 == Screenshots ==
 
-1. Automatically display a customizable notice on posts older than a set number of days.
-2. Post displaying the old post notice.
-3. Includes several settings to configure the old post notice.
-4. Adds a page under the Posts menu that lists all posts displaying the old post notice.
-5. Adds a widget to the dashboard homepage that lists all posts displaying the old post notice.
-6. Replace or append to the default notice when editing a post.
+1. Settings to warn readers about outdated content on old posts after a chosen number of days.
+2. Outdated content notice shown on an old blog post.
 
 == Installation ==
 
@@ -122,6 +115,14 @@ Please see [this documentation](https://wordpress.org/support/article/managing-p
 Please see [this documentation](https://wordpress.org/documentation/article/manage-plugins/#updating-plugins).
 
 == Changelog ==
+
+= 2.3.0 - 0000-00-00 =
+* Add: Post types setting to enable the notice on posts, pages, and other public custom post types (posts remain the default)
+* Add: `[post_type]` placeholder to insert the singular post type label in the notice text
+* Update: Align build tooling with current boilerplate (webpack asset pipeline, vendor-prefixed, PHPUnit)
+* Update: Flatten compiled assets under /assets
+* Update: Streamline settings around a lightweight feature set
+* Remove: Dashboard page, dashboard widget, and per-post notice metabox. These added admin surface most sites never needed; the plugin now focuses on showing a single sitewide notice on old posts. Existing per-post custom notices no longer display. If you still need the old admin features, please open a support request on WordPress.org and I can provide a snippet to help restore them.
 
 = 2.2.2 - 2026-01-16 =
 * Update: Improve enqueue of settings page color picker library so works on WordPress playground environment
