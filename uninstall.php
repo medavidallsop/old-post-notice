@@ -16,7 +16,7 @@ global $wpdb;
 delete_option( 'old_post_notice_settings' );
 delete_option( 'old_post_notice_version' );
 
-// Post meta.
+// Legacy per-post notice meta (retired metabox; kept until uninstall).
 $wpdb->delete(
 	$wpdb->postmeta,
 	array( 'meta_key' => '_old_post_notice' ),
