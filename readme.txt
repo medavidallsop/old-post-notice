@@ -17,7 +17,7 @@ Help visitors spot stale blog posts and archive content before they rely on it. 
 
 Ideal for blogs, tutorials, news sites, and long-running archives where older articles can mislead readers.
 
-The plugin is intentionally lightweight: configure the notice under **Settings → Old Post Notice**, enable it, and it appears on qualifying posts — without extra admin dashboards or per-post complexity.
+The plugin is intentionally lightweight: after install the notice is on by default — fine-tune it under **Settings → Old Post Notice** and it appears on qualifying posts, without extra admin dashboards or per-post complexity.
 
 == Benefits ==
 
@@ -63,13 +63,13 @@ This setup improves user experience, boosts blog engagement, and ensures that vi
 
 == Usage ==
 
-After installation, access the settings under **Settings > Old Post Notice**. Once enabled, the notice will appear on old posts according to your configured settings.
+After installation, the notice is enabled by default. Adjust it anytime under **Settings > Old Post Notice** — it appears on old posts according to your configured settings.
 
 == Frequently Asked Questions ==
 
 = How do I show a notice on old WordPress posts? =
 
-Install and activate the plugin, then go to **Settings → Old Post Notice**. Enable the notice, set the number of days, and save. Qualifying posts will show the notice automatically.
+Install and activate the plugin. The notice is on by default for posts; open **Settings → Old Post Notice** to change the message, days threshold, post types, or other options.
 
 = Can I warn readers that content may be outdated? =
 
@@ -85,7 +85,7 @@ Yes. In settings, choose whether the age check and `[date]` placeholder use the 
 
 = Does this work automatically on all old posts? =
 
-Yes. Once enabled, the sitewide notice appears on singular items for your selected post types that meet your days threshold. There is no need to edit each item individually.
+Yes. On new installs the notice is enabled by default, and it appears on singular items for your selected post types that meet your days threshold. There is no need to edit each item individually.
 
 = Can I set the colors? =
 
@@ -119,6 +119,7 @@ Please see [this documentation](https://wordpress.org/documentation/article/mana
 = 2.3.0 - 0000-00-00 =
 * Add: Post types setting to enable the notice on posts, pages, and other public custom post types (posts remain the default)
 * Add: `[post_type]` placeholder to insert the singular post type label in the notice text
+* Update: Enable the notice by default on new installs
 * Update: Align build tooling with current boilerplate (webpack asset pipeline, vendor-prefixed, PHPUnit)
 * Update: Flatten compiled assets under /assets
 * Update: Streamline settings around a lightweight feature set

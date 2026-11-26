@@ -25,6 +25,7 @@ class Settings_Test extends Test_Case {
 
 		$defaults = Settings::get_default_settings();
 
+		$this->assertSame( '1', $defaults['enable'] );
 		$this->assertSame( 'This [post_type] is old, the information may be outdated.', $defaults['notice'] );
 		$this->assertSame( '365', $defaults['days'] );
 		$this->assertSame( 'published', $defaults['date'] );
@@ -33,11 +34,10 @@ class Settings_Test extends Test_Case {
 		$this->assertSame( '#0000ff', $defaults['color_background'] );
 		$this->assertSame( '#ffffff', $defaults['color_text'] );
 		$this->assertSame( array( 'post' ), $defaults['post_types'] );
-		$this->assertArrayNotHasKey( 'enable', $defaults );
 	}
 
 	/**
-	 * get_settings merges saved values with defaults and defaults enable to off.
+	 * get_settings merges saved values with defaults; missing enable stays off.
 	 *
 	 * @return void
 	 */

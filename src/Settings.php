@@ -39,7 +39,7 @@ class Settings {
 	 */
 	public static function get_default_settings(): array {
 		return array(
-			// Checkbox based settings which are not set by default are not included.
+			'enable'           => '1',
 			'notice'           => esc_html__( 'This [post_type] is old, the information may be outdated.', 'old-post-notice' ),
 			'days'             => '365',
 			'date'             => 'published',
@@ -67,7 +67,8 @@ class Settings {
 		}
 
 		return array(
-			'enable'           => isset( $saved_settings['enable'] ) ? $saved_settings['enable'] : '0', // Checkbox so 0 if not set, not in defaults.
+			// Missing enable means off (unchecked checkbox is omitted on save); new installs set enable via defaults.
+			'enable'           => isset( $saved_settings['enable'] ) ? $saved_settings['enable'] : '0',
 			'notice'           => isset( $saved_settings['notice'] ) ? $saved_settings['notice'] : $defaults['notice'],
 			'days'             => isset( $saved_settings['days'] ) ? $saved_settings['days'] : $defaults['days'],
 			'date'             => isset( $saved_settings['date'] ) ? $saved_settings['date'] : $defaults['date'],
