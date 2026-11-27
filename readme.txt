@@ -13,11 +13,24 @@ Warn readers about outdated content by showing a customizable notice on old Word
 
 == Description ==
 
-Help visitors spot stale blog posts and archive content before they rely on it. Old Post Notice automatically shows a customizable outdated-content notice on posts older than a threshold you choose — based on the published or last modified date.
+Help visitors spot stale blog posts and archive content before they rely on it. Old Post Notice automatically shows a customizable outdated-content notice on posts older than a threshold you choose - based on the published or last modified date.
 
 Ideal for blogs, tutorials, news sites, and long-running archives where older articles can mislead readers.
 
-The plugin is intentionally lightweight: after install the notice is on by default — fine-tune it under **Settings → Old Post Notice** and it appears on qualifying posts, without extra admin dashboards or per-post complexity.
+The plugin is intentionally lightweight: after install the notice is on by default - fine-tune it under **Settings > Old Post Notice** and it appears on qualifying posts, without extra admin dashboards or per-post complexity.
+
+== Features ==
+
+- Enable or disable the outdated content notice.
+- Choose which post types show the notice (posts by default; pages and custom post types supported).
+- Customize the notice text and styling.
+- Insert the date and singular post type label into the notice with `[date]` and `[post_type]`.
+- Set how many days old a post must be for the notice to appear.
+- Display the notice based on published or last modified dates.
+- Position the notice above or below post content.
+- Use default styling or custom CSS for full control.
+- Set background and text colors for the notice.
+- Keep archived posts clearer with a simple content freshness disclaimer.
 
 == Benefits ==
 
@@ -48,28 +61,15 @@ By installing the Old Post Notice plugin, Jane can:
 
 This setup improves user experience, boosts blog engagement, and ensures that visitors are aware of outdated content, all while maintaining a polished, professional look on her WordPress site.
 
-== Features ==
-
-- Enable or disable the outdated content notice.
-- Choose which post types show the notice (posts by default; pages and custom post types supported).
-- Customize the notice text and styling.
-- Insert the date and singular post type label into the notice with `[date]` and `[post_type]`.
-- Set how many days old a post must be for the notice to appear.
-- Display the notice based on published or last modified dates.
-- Position the notice above or below post content.
-- Use default styling or custom CSS for full control.
-- Set background and text colors for the notice.
-- Keep archived posts clearer with a simple content freshness disclaimer.
-
 == Usage ==
 
-After installation, the notice is enabled by default. Adjust it anytime under **Settings > Old Post Notice** — it appears on old posts according to your configured settings.
+After installation, the notice is enabled by default. Adjust it anytime under **Settings > Old Post Notice** - it appears on old posts according to your configured settings.
 
 == Frequently Asked Questions ==
 
 = How do I show a notice on old WordPress posts? =
 
-Install and activate the plugin. The notice is on by default for posts; open **Settings → Old Post Notice** to change the message, days threshold, post types, or other options.
+Install and activate the plugin. The notice is on by default for posts; open **Settings > Old Post Notice** to change the message, days threshold, post types, or other options.
 
 = Can I warn readers that content may be outdated? =
 
