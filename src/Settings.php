@@ -127,7 +127,7 @@ class Settings {
 		add_settings_section(
 			'old-post-notice-section',
 			'',
-			'',
+			'__return_false',
 			'old-post-notice'
 		);
 
