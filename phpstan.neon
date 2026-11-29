@@ -1,0 +1,25 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: 5
+	tmpDir: .phpstan.cache
+	paths:
+		- old-post-notice.php
+		- uninstall.php
+		- src/
+	excludePaths:
+		- vendor/
+		- vendor-prefixed/
+		- tests/
+		- bin/
+		- node_modules/
+		- zip/
+	bootstrapFiles:
+		- tests/phpstan/bootstrap.php
+		- vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
+	dynamicConstantNames:
+		- OLD_POST_NOTICE_PLUGIN_BASENAME
+		- OLD_POST_NOTICE_PLUGIN_DIR_PATH
+		- OLD_POST_NOTICE_PLUGIN_DIR_URL
+		- OLD_POST_NOTICE_PLUGIN_VERSION

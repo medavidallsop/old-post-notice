@@ -71,7 +71,7 @@ class Notice {
 			return '';
 		}
 
-		// Get the notice text with date replacement.
+		// Get the notice text with placeholder replacement.
 		$notice_text = $this->get_notice_text( $settings );
 
 		// Sanitize and format the notice text.
@@ -93,17 +93,17 @@ class Notice {
 	 * @since 2.0.0
 	 */
 	private function should_display_notice(): bool {
-		// Check if we're on a single post page.
-		if ( ! is_single() || ! in_the_loop() || ! is_main_query() ) {
+		// Singular views cover posts, pages, and public custom post types.
+		if ( ! is_singular() || ! in_the_loop() || ! is_main_query() ) {
 			return false;
 		}
 
-		// Check if it's a post.
-		if ( 'post' !== get_post_type() ) {
+		$settings  = Settings::get_settings();
+		$post_type = get_post_type();
+
+		if ( ! is_string( $post_type ) || ! in_array( $post_type, $settings['post_types'], true ) ) {
 			return false;
 		}
-
-		$settings = Settings::get_settings();
 
 		// Check if notice is enabled and has required settings.
 		if ( '1' !== $settings['enable'] || empty( $settings['notice'] ) || empty( $settings['days'] ) ) {
@@ -120,7 +120,7 @@ class Notice {
 	 * @return bool True if post is old enough, false otherwise.
 	 * @since 2.0.0
 	 */
-	public static function is_post_old_enough( array $settings ): bool {
+	private static function is_post_old_enough( array $settings ): bool {
 		$date = ( 'modified' === $settings['date'] ) ? get_the_modified_date( 'Y-m-d' ) : get_the_date( 'Y-m-d' );
 
 		// Return false if date is invalid or false.
@@ -133,49 +133,42 @@ class Notice {
 	}
 
 	/**
-	 * Get the notice text with date replacement.
+	 * Get the notice text with placeholder replacement.
 	 *
 	 * @param array $settings The plugin settings.
 	 * @return string The notice text.
 	 * @since 2.0.0
 	 */
 	private function get_notice_text( array $settings ): string {
-		// Get the default notice text.
-		$default_notice = $settings['notice'];
+		$notice         = $settings['notice'];
+		$date_formatted = ( 'modified' === $settings['date'] ) ? get_the_modified_date() : get_the_date();
 
-		// Check for a notice set on a post.
-		$notice   = get_post_meta( get_the_ID(), '_old_post_notice', true );
-		$behavior = get_post_meta( get_the_ID(), '_old_post_notice_behavior', true );
+		$notice = str_replace( '[date]', (string) $date_formatted, $notice );
+		$notice = str_replace( '[post_type]', $this->get_post_type_label(), $notice );
 
-		// If a notice has been set on a post and the behavior is set.
-		if ( ! empty( $notice ) && ! empty( $behavior ) ) {
+		return $notice;
+	}
 
-			if ( 'replace' === $behavior ) {
+	/**
+	 * Get the singular label for the current post type.
+	 *
+	 * @return string Singular post type label.
+	 * @since 2.3.0
+	 */
+	private function get_post_type_label(): string {
+		$post_type = get_post_type();
 
-				// Replace the default notice.
-				$final_notice = $notice;
-
-			} elseif ( 'append' === $behavior ) {
-				/**
-				 * Filter the content to be added before an appended notice.
-				 *
-				 * @param string $append_content The content to be added before the appended notice.
-				 * @return string The filtered content.
-				 * @since 2.1.0
-				 */
-				$append_content = apply_filters( 'old_post_notice_before_append', '' );
-
-				// Append the notice to the default notice.
-				$final_notice = $default_notice . $append_content . $notice;
-			}
-		} else {
-			// Use default notice if no custom content or invalid behavior.
-			$final_notice = $default_notice;
+		if ( ! is_string( $post_type ) || '' === $post_type ) {
+			return '';
 		}
 
-		// Apply date replacement once to the final notice text.
-		$date_formatted = ( 'modified' === $settings['date'] ) ? get_the_modified_date() : get_the_date();
-		return str_replace( '[date]', $date_formatted, $final_notice );
+		$post_type_object = get_post_type_object( $post_type );
+
+		if ( $post_type_object && isset( $post_type_object->labels->singular_name ) ) {
+			return (string) $post_type_object->labels->singular_name;
+		}
+
+		return $post_type;
 	}
 
 	/**

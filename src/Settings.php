@@ -38,19 +38,17 @@ class Settings {
 	 * @since 2.0.0
 	 */
 	public static function get_default_settings(): array {
-		$settings = array(
-			// Checkbox based settings which are not set by default are not included, they don't get included in the settings array.
-			'notice'                 => esc_html__( 'This post is old, the information may be outdated.', 'old-post-notice' ),
-			'days'                   => '365',
-			'date'                   => 'published',
-			'position'               => 'before',
-			'styling'                => 'default',
-			'color_background'       => '#0000ff',
-			'color_text'             => '#ffffff',
-			'dashboard_widget_posts' => '5',
+		return array(
+			'enable'           => '1',
+			'notice'           => esc_html__( 'This [post_type] is old, the information may be outdated.', 'old-post-notice' ),
+			'days'             => '365',
+			'date'             => 'published',
+			'position'         => 'before',
+			'styling'          => 'default',
+			'color_background' => '#0000ff',
+			'color_text'       => '#ffffff',
+			'post_types'       => array( 'post' ),
 		);
-
-		return $settings;
 	}
 
 	/**
@@ -63,19 +61,50 @@ class Settings {
 		$saved_settings = get_option( self::OPTION_NAME, array() );
 		$defaults       = self::get_default_settings();
 
+		$post_types = $defaults['post_types'];
+		if ( isset( $saved_settings['post_types'] ) && is_array( $saved_settings['post_types'] ) && ! empty( $saved_settings['post_types'] ) ) {
+			$post_types = array_values( $saved_settings['post_types'] );
+		}
+
 		return array(
-			'enable'                 => isset( $saved_settings['enable'] ) ? $saved_settings['enable'] : '0', // Checkbox so 0 if not set, not in defaults.
-			'notice'                 => isset( $saved_settings['notice'] ) ? $saved_settings['notice'] : $defaults['notice'],
-			'days'                   => isset( $saved_settings['days'] ) ? $saved_settings['days'] : $defaults['days'],
-			'date'                   => isset( $saved_settings['date'] ) ? $saved_settings['date'] : $defaults['date'],
-			'position'               => isset( $saved_settings['position'] ) ? $saved_settings['position'] : $defaults['position'],
-			'styling'                => isset( $saved_settings['styling'] ) ? $saved_settings['styling'] : $defaults['styling'],
-			'color_background'       => isset( $saved_settings['color_background'] ) ? $saved_settings['color_background'] : $defaults['color_background'],
-			'color_text'             => isset( $saved_settings['color_text'] ) ? $saved_settings['color_text'] : $defaults['color_text'],
-			'dashboard_page'         => isset( $saved_settings['dashboard_page'] ) ? $saved_settings['dashboard_page'] : '0', // Checkbox so 0 if not set, not in defaults.
-			'dashboard_widget'       => isset( $saved_settings['dashboard_widget'] ) ? $saved_settings['dashboard_widget'] : '0', // Checkbox so 0 if not set, not in defaults.
-			'dashboard_widget_posts' => isset( $saved_settings['dashboard_widget_posts'] ) ? $saved_settings['dashboard_widget_posts'] : $defaults['dashboard_widget_posts'],
+			// Missing enable means off (unchecked checkbox is omitted on save); new installs set enable via defaults.
+			'enable'           => isset( $saved_settings['enable'] ) ? $saved_settings['enable'] : '0',
+			'notice'           => isset( $saved_settings['notice'] ) ? $saved_settings['notice'] : $defaults['notice'],
+			'days'             => isset( $saved_settings['days'] ) ? $saved_settings['days'] : $defaults['days'],
+			'date'             => isset( $saved_settings['date'] ) ? $saved_settings['date'] : $defaults['date'],
+			'position'         => isset( $saved_settings['position'] ) ? $saved_settings['position'] : $defaults['position'],
+			'styling'          => isset( $saved_settings['styling'] ) ? $saved_settings['styling'] : $defaults['styling'],
+			'color_background' => isset( $saved_settings['color_background'] ) ? $saved_settings['color_background'] : $defaults['color_background'],
+			'color_text'       => isset( $saved_settings['color_text'] ) ? $saved_settings['color_text'] : $defaults['color_text'],
+			'post_types'       => $post_types,
 		);
+	}
+
+	/**
+	 * Get public post types that can display the notice.
+	 *
+	 * @return array Associative array of post type slug => singular label.
+	 * @since 2.3.0
+	 */
+	public static function get_available_post_types(): array {
+		$post_types = get_post_types(
+			array(
+				'public' => true,
+			),
+			'objects'
+		);
+
+		$available = array();
+
+		foreach ( $post_types as $post_type ) {
+			if ( 'attachment' === $post_type->name ) {
+				continue;
+			}
+
+			$available[ $post_type->name ] = $post_type->labels->singular_name;
+		}
+
+		return $available;
 	}
 
 	/**
@@ -86,7 +115,6 @@ class Settings {
 	 */
 	public function register_settings(): void {
 
-		// Register the old_post_notice_settings option.
 		register_setting(
 			'old-post-notice',
 			self::OPTION_NAME,
@@ -96,15 +124,13 @@ class Settings {
 			)
 		);
 
-		// Register section.
 		add_settings_section(
 			'old-post-notice-section',
 			'',
-			'',
+			'__return_false',
 			'old-post-notice'
 		);
 
-		// Define fields.
 		$fields = array(
 			array(
 				'id'          => 'enable',
@@ -113,10 +139,20 @@ class Settings {
 				'type'        => 'checkbox',
 			),
 			array(
+				'id'          => 'post_types',
+				'label'       => esc_html__( 'Post types', 'old-post-notice' ),
+				'description' => esc_html__( 'Choose which post types can show the notice. Posts are selected by default.', 'old-post-notice' ),
+				'type'        => 'post_types',
+			),
+			array(
 				'id'          => 'notice',
 				'label'       => esc_html__( 'Notice', 'old-post-notice' ),
-				// translators: %s: date placeholder.
-				'description' => sprintf( esc_html__( 'Enter the message to display on old posts. Use %s to insert the post\'s date.', 'old-post-notice' ), '<code>[date]</code>' ),
+				'description' => sprintf(
+					/* translators: 1: date placeholder, 2: post type placeholder. */
+					esc_html__( 'Enter the message to display on old content. Use %1$s to insert the date and %2$s to insert the singular post type label (for example, Post or Page).', 'old-post-notice' ),
+					'<code>[date]</code>',
+					'<code>[post_type]</code>'
+				),
 				'type'        => 'textarea',
 			),
 			array(
@@ -168,36 +204,9 @@ class Settings {
 				'description' => esc_html__( 'Text color of the notice (applies when using the Default styling option).', 'old-post-notice' ),
 				'type'        => 'color',
 			),
-			array(
-				'id'          => 'dashboard_page',
-				'label'       => esc_html__( 'Dashboard page', 'old-post-notice' ),
-				'description' => esc_html__( 'Add a page under the Posts menu that lists all posts displaying the old post notice.', 'old-post-notice' ),
-				'type'        => 'checkbox',
-			),
-			array(
-				'id'          => 'dashboard_widget',
-				'label'       => esc_html__( 'Dashboard widget', 'old-post-notice' ),
-				'description' => esc_html__( 'Add a widget to the dashboard homepage that lists all posts displaying the old post notice.', 'old-post-notice' ),
-				'type'        => 'checkbox',
-			),
-			array(
-				'id'          => 'dashboard_widget_posts',
-				'label'       => esc_html__( 'Dashboard widget posts', 'old-post-notice' ),
-				'description' => esc_html__( 'Set the number of posts to display in the dashboard widget.', 'old-post-notice' ),
-				'type'        => 'select',
-				'options'     => array(
-					'5'   => '5',
-					'10'  => '10',
-					'25'  => '25',
-					'50'  => '50',
-					'100' => '100',
-				),
-			),
 		);
 
-		// Register fields.
 		foreach ( $fields as $field ) {
-
 			add_settings_field(
 				$field['id'],
 				$field['label'],
@@ -220,20 +229,56 @@ class Settings {
 	 * @since 2.0.0
 	 */
 	public function sanitize_settings( array $settings ): array {
-		// Sanitize all settings with sanitize_text_field except the notice field.
 		$sanitized_settings = array();
+		$available_types    = array_keys( self::get_available_post_types() );
 
 		foreach ( $settings as $key => $value ) {
 			if ( 'notice' === $key ) {
-				// For the notice field, use wp_kses_post to allow safe HTML while sanitizing.
 				$sanitized_settings[ $key ] = wp_kses_post( $value );
+			} elseif ( 'post_types' === $key ) {
+				$sanitized_settings[ $key ] = self::sanitize_post_types( $value, $available_types );
 			} else {
-				// For all other fields, use sanitize_text_field.
 				$sanitized_settings[ $key ] = sanitize_text_field( $value );
 			}
 		}
 
+		if ( ! isset( $sanitized_settings['post_types'] ) ) {
+			$sanitized_settings['post_types'] = array( 'post' );
+		}
+
 		return $sanitized_settings;
+	}
+
+	/**
+	 * Sanitize selected post types.
+	 *
+	 * @param mixed $value          Submitted post types value.
+	 * @param array $available_types Allowed post type slugs.
+	 * @return array
+	 * @since 2.3.0
+	 */
+	private static function sanitize_post_types( $value, array $available_types ): array {
+		if ( ! is_array( $value ) ) {
+			return array( 'post' );
+		}
+
+		$sanitized = array();
+
+		foreach ( $value as $post_type ) {
+			$post_type = sanitize_key( (string) $post_type );
+
+			if ( in_array( $post_type, $available_types, true ) ) {
+				$sanitized[] = $post_type;
+			}
+		}
+
+		$sanitized = array_values( array_unique( $sanitized ) );
+
+		if ( empty( $sanitized ) ) {
+			return array( 'post' );
+		}
+
+		return $sanitized;
 	}
 
 	/**
@@ -245,7 +290,6 @@ class Settings {
 	 */
 	public function render_settings_field( array $args ): void {
 
-		// Render the field based on the passed field type.
 		$field            = $args['field'];
 		$settings         = get_option( self::OPTION_NAME );
 		$show_description = false;
@@ -255,6 +299,26 @@ class Settings {
 			?>
 
 			<input type="checkbox" id="<?php echo esc_attr( $field['id'] ); ?>" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field['id'] ); ?>]" value="1"<?php echo isset( $settings[ $field['id'] ] ) ? ( checked( $settings[ $field['id'] ], 1, false ) ) : ( '' ); ?>>
+
+			<?php
+
+			$show_description = true;
+
+		} elseif ( 'post_types' === $field['type'] ) {
+
+			$selected_post_types  = isset( $settings['post_types'] ) && is_array( $settings['post_types'] ) ? $settings['post_types'] : array( 'post' );
+			$available_post_types = self::get_available_post_types();
+
+			?>
+
+			<fieldset id="<?php echo esc_attr( $field['id'] ); ?>" class="old-post-notice-post-types">
+				<?php foreach ( $available_post_types as $post_type => $label ) { ?>
+					<label>
+						<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[post_types][]" value="<?php echo esc_attr( $post_type ); ?>"<?php checked( in_array( $post_type, $selected_post_types, true ) ); ?>>
+						<?php echo esc_html( $label ); ?>
+					</label>
+				<?php } ?>
+			</fieldset>
 
 			<?php
 
@@ -272,7 +336,6 @@ class Settings {
 
 		} elseif ( 'number' === $field['type'] ) {
 
-			// This includes some specific attributes for the days field, if additonal number fields are used in future will need to set attributes in an array and pass here instead, note that the max attribute set below is done as found in testing if using something like 999999999 it causes the date queries to break when getting posts showing the notice.
 			?>
 
 			<input type="number" id="<?php echo esc_attr( $field['id'] ); ?>" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field['id'] ); ?>]" value="<?php echo isset( $settings[ $field['id'] ] ) ? esc_attr( $settings[ $field['id'] ] ) : ''; ?>" min="1" step="1" max="36525">

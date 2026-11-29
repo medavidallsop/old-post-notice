@@ -1,0 +1,168 @@
+<?php
+
+declare( strict_types = 1 );
+
+namespace OPN\OldPostNotice\Tests;
+
+use Brain\Monkey\Functions;
+use OPN\OldPostNotice\Enqueues;
+
+/**
+ * Enqueues unit tests.
+ *
+ * @since 2.3.0
+ */
+class Enqueues_Test extends Test_Case {
+
+	/**
+	 * Admin assets are not loaded outside the settings page.
+	 *
+	 * @return void
+	 */
+	public function test_enqueue_admin_assets_skips_other_hooks(): void {
+		Functions\expect( 'wp_enqueue_style' )->never();
+		Functions\expect( 'wp_enqueue_script' )->never();
+
+		$enqueues = new Enqueues();
+		$enqueues->enqueue_admin_assets( 'index.php' );
+	}
+
+	/**
+	 * Admin assets load on the Old Post Notice settings page.
+	 *
+	 * @return void
+	 */
+	public function test_enqueue_admin_assets_loads_on_settings_page(): void {
+		Functions\expect( 'wp_enqueue_style' )
+			->once()
+			->with( 'wp-color-picker' );
+		Functions\expect( 'wp_enqueue_script' )
+			->once()
+			->with(
+				'old-post-notice-admin',
+				OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/admin.min.js',
+				array( 'jquery', 'wp-color-picker' ),
+				OLD_POST_NOTICE_PLUGIN_VERSION,
+				true
+			);
+		Functions\expect( 'wp_enqueue_style' )
+			->once()
+			->with(
+				'old-post-notice-admin',
+				OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/admin.min.css',
+				array(),
+				OLD_POST_NOTICE_PLUGIN_VERSION
+			);
+
+		$enqueues = new Enqueues();
+		$enqueues->enqueue_admin_assets( 'settings_page_old-post-notice' );
+	}
+
+	/**
+	 * Public CSS is skipped when not viewing a singular item.
+	 *
+	 * @return void
+	 */
+	public function test_enqueue_public_assets_skips_when_not_singular(): void {
+		Functions\when( 'is_singular' )->justReturn( false );
+		Functions\expect( 'wp_enqueue_style' )->never();
+
+		$enqueues = new Enqueues();
+		$enqueues->enqueue_public_assets();
+	}
+
+	/**
+	 * Public CSS is skipped when the notice is disabled.
+	 *
+	 * @return void
+	 */
+	public function test_enqueue_public_assets_skips_when_disabled(): void {
+		Functions\when( 'is_singular' )->justReturn( true );
+		Functions\when( 'esc_html__' )->returnArg( 1 );
+		Functions\when( 'get_option' )->justReturn(
+			array(
+				'enable'     => '0',
+				'styling'    => 'default',
+				'post_types' => array( 'post' ),
+			)
+		);
+		Functions\when( 'get_post_type' )->justReturn( 'post' );
+		Functions\expect( 'wp_enqueue_style' )->never();
+
+		$enqueues = new Enqueues();
+		$enqueues->enqueue_public_assets();
+	}
+
+	/**
+	 * Public CSS is skipped when styling is none.
+	 *
+	 * @return void
+	 */
+	public function test_enqueue_public_assets_skips_when_styling_none(): void {
+		Functions\when( 'is_singular' )->justReturn( true );
+		Functions\when( 'esc_html__' )->returnArg( 1 );
+		Functions\when( 'get_option' )->justReturn(
+			array(
+				'enable'     => '1',
+				'styling'    => 'none',
+				'post_types' => array( 'post' ),
+			)
+		);
+		Functions\when( 'get_post_type' )->justReturn( 'post' );
+		Functions\expect( 'wp_enqueue_style' )->never();
+
+		$enqueues = new Enqueues();
+		$enqueues->enqueue_public_assets();
+	}
+
+	/**
+	 * Public CSS is skipped when the current post type is not selected.
+	 *
+	 * @return void
+	 */
+	public function test_enqueue_public_assets_skips_when_post_type_not_selected(): void {
+		Functions\when( 'is_singular' )->justReturn( true );
+		Functions\when( 'esc_html__' )->returnArg( 1 );
+		Functions\when( 'get_option' )->justReturn(
+			array(
+				'enable'     => '1',
+				'styling'    => 'default',
+				'post_types' => array( 'post' ),
+			)
+		);
+		Functions\when( 'get_post_type' )->justReturn( 'page' );
+		Functions\expect( 'wp_enqueue_style' )->never();
+
+		$enqueues = new Enqueues();
+		$enqueues->enqueue_public_assets();
+	}
+
+	/**
+	 * Public CSS loads when enabled with default styling on a selected singular type.
+	 *
+	 * @return void
+	 */
+	public function test_enqueue_public_assets_loads_when_enabled_with_default_styling(): void {
+		Functions\when( 'is_singular' )->justReturn( true );
+		Functions\when( 'esc_html__' )->returnArg( 1 );
+		Functions\when( 'get_option' )->justReturn(
+			array(
+				'enable'     => '1',
+				'styling'    => 'default',
+				'post_types' => array( 'post' ),
+			)
+		);
+		Functions\when( 'get_post_type' )->justReturn( 'post' );
+		Functions\expect( 'wp_enqueue_style' )
+			->once()
+			->with(
+				'old-post-notice-public',
+				OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/public.min.css',
+				array(),
+				OLD_POST_NOTICE_PLUGIN_VERSION
+			);
+
+		$enqueues = new Enqueues();
+		$enqueues->enqueue_public_assets();
+	}
+}
