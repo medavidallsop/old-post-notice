@@ -5,7 +5,7 @@ Tags: outdated content, old posts, content notice, archive posts, post date
 Stable tag: 2.3.0
 Requires PHP: 7.4
 Requires at least: 5.5
-Tested up to: 6.9
+Tested up to: 7.1
 License: GNU General Public License v3.0
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -116,7 +116,7 @@ Please see [this documentation](https://wordpress.org/documentation/article/mana
 
 == Changelog ==
 
-= 2.3.0 - 0000-00-00 =
+= 2.3.0 - 2026-11-29 =
 * Add: Post types setting to enable the notice on posts, pages, and other public custom post types (posts remain the default)
 * Add: `[post_type]` placeholder to insert the singular post type label in the notice text
 * Update: Enable the notice by default on new installs
