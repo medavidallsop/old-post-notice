@@ -17,4 +17,4 @@ define( 'OLD_POST_NOTICE_PLUGIN_DIR_PATH', '/tmp/old-post-notice/' );
 define( 'OLD_POST_NOTICE_PLUGIN_DIR_URL', 'https://example.invalid/wp-content/plugins/old-post-notice/' );
 
 // Must match the plugin version (enforced by version-check).
-define( 'OLD_POST_NOTICE_PLUGIN_VERSION', '2.3.0' );
+define( 'OLD_POST_NOTICE_PLUGIN_VERSION', '2.3.1' );
