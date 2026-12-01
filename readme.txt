@@ -115,7 +115,7 @@ Please see [this documentation](https://wordpress.org/documentation/article/mana
 
 == Changelog ==
 
-= 2.3.1 - 0000-00-00 =
+= 2.3.1 - 2026-12-01 =
 * Fix: Output `[post_type]` placeholder in lowercase (e.g. "This post is old" instead of "This Post is old")
 
 = 2.3.0 - 2026-11-29 =
