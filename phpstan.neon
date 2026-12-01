@@ -11,12 +11,13 @@ parameters:
 	excludePaths:
 		- vendor/
 		- vendor-prefixed/
+		- phpstan/
 		- tests/
 		- bin/
 		- node_modules/
 		- zip/
 	bootstrapFiles:
-		- tests/phpstan/bootstrap.php
+		- phpstan/bootstrap.php
 		- vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
 	dynamicConstantNames:
 		- OLD_POST_NOTICE_PLUGIN_BASENAME

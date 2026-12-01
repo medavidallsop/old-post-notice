@@ -2,7 +2,7 @@
 
 declare( strict_types = 1 );
 
-namespace OPN\OldPostNotice\Tests;
+namespace OPN\OldPostNotice\Tests\Unit;
 
 use Brain\Monkey\Functions;
 use OPN\OldPostNotice\Enqueues;
