@@ -101,8 +101,7 @@ Yes. You can use HTML tags in the notice text, including line breaks, formatting
 
 == Screenshots ==
 
-1. Settings to warn readers about outdated content on old posts after a chosen number of days.
-2. Outdated content notice shown on an old blog post.
+1. Outdated content notice shown on an old blog post.
 
 == Installation ==
 
