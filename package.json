@@ -1,6 +1,6 @@
 {
 	"name": "opn/old-post-notice",
-	"version": "2.3.0",
+	"version": "2.3.1",
 	"scripts": {
 		"build": "webpack --config webpack.config.js",
 		"build:i18n": "pnpm run build && composer run-script i18n-makepot && composer run-script i18n-updatepo && composer run-script i18n-makemo && composer run-script i18n-makejson",

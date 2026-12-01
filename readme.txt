@@ -2,7 +2,7 @@
 Contributors: medavidallsop
 Donate link: https://github.com/sponsors/medavidallsop
 Tags: outdated content, old posts, content notice, archive posts, post date
-Stable tag: 2.3.0
+Stable tag: 2.3.1
 Requires PHP: 7.4
 Requires at least: 5.5
 Tested up to: 7.1
@@ -73,7 +73,7 @@ Install and activate the plugin. The notice is on by default for posts; open **S
 
 = Can I warn readers that content may be outdated? =
 
-Yes. That is the main purpose of the plugin. Write your own message (for example, that the information may be outdated) and optionally insert the date with `[date]` or the singular post type label with `[post_type]` (for example, Post or Page).
+Yes. That is the main purpose of the plugin. Write your own message (for example, that the information may be outdated) and optionally insert the date with `[date]` or the singular post type label with `[post_type]` (for example, post or page).
 
 = Can I show the notice on pages or custom post types? =
 
@@ -101,8 +101,7 @@ Yes. You can use HTML tags in the notice text, including line breaks, formatting
 
 == Screenshots ==
 
-1. Settings to warn readers about outdated content on old posts after a chosen number of days.
-2. Outdated content notice shown on an old blog post.
+1. Outdated content notice shown on an old blog post.
 
 == Installation ==
 
@@ -115,6 +114,9 @@ Please see [this documentation](https://wordpress.org/support/article/managing-p
 Please see [this documentation](https://wordpress.org/documentation/article/manage-plugins/#updating-plugins).
 
 == Changelog ==
+
+= 2.3.1 - 0000-00-00 =
+* Fix: Output `[post_type]` placeholder in lowercase (e.g. "This post is old" instead of "This Post is old")
 
 = 2.3.0 - 2026-11-29 =
 * Add: Post types setting to enable the notice on posts, pages, and other public custom post types (posts remain the default)

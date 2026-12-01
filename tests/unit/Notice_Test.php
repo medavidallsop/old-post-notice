@@ -2,7 +2,7 @@
 
 declare( strict_types = 1 );
 
-namespace OPN\OldPostNotice\Tests;
+namespace OPN\OldPostNotice\Tests\Unit;
 
 use Brain\Monkey\Functions;
 use OPN\OldPostNotice\Notice;
@@ -162,7 +162,7 @@ class Notice_Test extends Test_Case {
 
 		$this->assertStringStartsWith( '<div class="old-post-notice"', $content );
 		$this->assertStringEndsWith( 'Post body', $content );
-		$this->assertStringContainsString( 'This Post is old January 1, 2020.', $content );
+		$this->assertStringContainsString( 'This post is old January 1, 2020.', $content );
 	}
 
 	/**
@@ -196,7 +196,7 @@ class Notice_Test extends Test_Case {
 		$notice  = new Notice();
 		$content = $notice->render_notice( 'Page body' );
 
-		$this->assertStringContainsString( 'This Page is old January 1, 2020.', $content );
+		$this->assertStringContainsString( 'This page is old January 1, 2020.', $content );
 		$this->assertStringEndsWith( 'Page body', $content );
 	}
 
@@ -268,7 +268,7 @@ class Notice_Test extends Test_Case {
 		$notice = new Notice();
 		$html   = $notice->get_notice();
 
-		$this->assertStringContainsString( 'This Post is old February 2, 2019.', $html );
+		$this->assertStringContainsString( 'This post is old February 2, 2019.', $html );
 		$this->assertStringContainsString( 'background-color: #0000ff;', $html );
 		$this->assertStringContainsString( 'color: #ffffff;', $html );
 	}
@@ -297,6 +297,6 @@ class Notice_Test extends Test_Case {
 		$notice = new Notice();
 		$html   = $notice->get_notice();
 
-		$this->assertSame( '<div class="old-post-notice"><p>This Post is old January 1, 2020.</p></div>', $html );
+		$this->assertSame( '<div class="old-post-notice"><p>This post is old January 1, 2020.</p></div>', $html );
 	}
 }

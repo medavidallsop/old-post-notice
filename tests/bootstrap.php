@@ -21,7 +21,7 @@ if ( ! defined( 'OLD_POST_NOTICE_PLUGIN_DIR_URL' ) ) {
 }
 
 if ( ! defined( 'OLD_POST_NOTICE_PLUGIN_VERSION' ) ) {
-	define( 'OLD_POST_NOTICE_PLUGIN_VERSION', '2.3.0' );
+	define( 'OLD_POST_NOTICE_PLUGIN_VERSION', '2.3.1' );
 }
 
 require_once dirname( __DIR__ ) . '/vendor/autoload.php';

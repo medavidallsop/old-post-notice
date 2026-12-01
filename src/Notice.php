@@ -152,7 +152,10 @@ class Notice {
 	/**
 	 * Get the singular label for the current post type.
 	 *
-	 * @return string Singular post type label.
+	 * Returned in lowercase so the default notice reads naturally
+	 * (e.g. "This post is old" rather than "This Post is old").
+	 *
+	 * @return string Singular post type label in lowercase.
 	 * @since 2.3.0
 	 */
 	private function get_post_type_label(): string {
@@ -165,10 +168,10 @@ class Notice {
 		$post_type_object = get_post_type_object( $post_type );
 
 		if ( $post_type_object && isset( $post_type_object->labels->singular_name ) ) {
-			return (string) $post_type_object->labels->singular_name;
+			return strtolower( (string) $post_type_object->labels->singular_name );
 		}
 
-		return $post_type;
+		return strtolower( $post_type );
 	}
 
 	/**
