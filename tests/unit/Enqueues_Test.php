@@ -40,7 +40,7 @@ class Enqueues_Test extends Test_Case {
 			->once()
 			->with(
 				'old-post-notice-admin',
-				OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/admin.min.js',
+				OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/admin.js',
 				array( 'jquery', 'wp-color-picker' ),
 				OLD_POST_NOTICE_PLUGIN_VERSION,
 				true
@@ -49,7 +49,7 @@ class Enqueues_Test extends Test_Case {
 			->once()
 			->with(
 				'old-post-notice-admin',
-				OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/admin.min.css',
+				OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/admin.css',
 				array(),
 				OLD_POST_NOTICE_PLUGIN_VERSION
 			);
@@ -157,7 +157,7 @@ class Enqueues_Test extends Test_Case {
 			->once()
 			->with(
 				'old-post-notice-public',
-				OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/public.min.css',
+				OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/public.css',
 				array(),
 				OLD_POST_NOTICE_PLUGIN_VERSION
 			);

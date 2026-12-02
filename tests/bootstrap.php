@@ -16,6 +16,10 @@ if ( ! defined( 'OLD_POST_NOTICE_PLUGIN_BASENAME' ) ) {
 	define( 'OLD_POST_NOTICE_PLUGIN_BASENAME', 'old-post-notice/old-post-notice.php' );
 }
 
+if ( ! defined( 'OLD_POST_NOTICE_PLUGIN_DIR_PATH' ) ) {
+	define( 'OLD_POST_NOTICE_PLUGIN_DIR_PATH', '/tmp/old-post-notice/' );
+}
+
 if ( ! defined( 'OLD_POST_NOTICE_PLUGIN_DIR_URL' ) ) {
 	define( 'OLD_POST_NOTICE_PLUGIN_DIR_URL', 'http://example.com/wp-content/plugins/old-post-notice/' );
 }
