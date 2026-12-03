@@ -2,7 +2,7 @@
 	"name": "@opn/old-post-notice",
 	"version": "2.3.1",
 	"scripts": {
-		"build": "wp-scripts build",
+		"build": "wp-scripts build --webpack-src-dir=client",
 		"build:i18n": "pnpm run build && composer run-script i18n-makepot && composer run-script i18n-updatepo && composer run-script i18n-makemo && composer run-script i18n-makejson",
 		"phpcs:check": "composer run-script phpcs-check",
 		"phpcs:fix": "composer run-script phpcs-fix",
@@ -11,7 +11,7 @@
 		"prettier:check": "pnpm prettier --check .",
 		"prettier:fix": "pnpm prettier --write .",
 		"readme:update": "composer run-script readme-update",
-		"watch": "wp-scripts start",
+		"watch": "wp-scripts start --webpack-src-dir=client",
 		"version:check": "composer run-script version-check",
 		"version:wp:check": "composer run-script version-wp-check",
 		"zip": "pnpm run build:i18n && composer install --no-dev --optimize-autoloader && composer run-script zip && composer install",
