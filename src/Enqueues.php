@@ -35,24 +35,37 @@ class Enqueues {
 			return;
 		}
 
+		$asset_file = OLD_POST_NOTICE_PLUGIN_DIR_PATH . 'assets/admin.asset.php';
+		$asset      = file_exists( $asset_file )
+			? require $asset_file
+			: array(
+				'dependencies' => array(),
+				'version'      => OLD_POST_NOTICE_PLUGIN_VERSION,
+			);
+
 		wp_enqueue_style( 'wp-color-picker' );
 
 		wp_enqueue_script(
 			'old-post-notice-admin',
-			OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/admin.min.js',
-			array(
-				'jquery',
-				'wp-color-picker',
+			OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/admin.js',
+			array_unique(
+				array_merge(
+					$asset['dependencies'],
+					array(
+						'jquery',
+						'wp-color-picker',
+					)
+				)
 			),
-			OLD_POST_NOTICE_PLUGIN_VERSION,
+			$asset['version'],
 			true
 		);
 
 		wp_enqueue_style(
 			'old-post-notice-admin',
-			OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/admin.min.css',
+			OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/admin.css',
 			array(),
-			OLD_POST_NOTICE_PLUGIN_VERSION
+			$asset['version']
 		);
 	}
 
@@ -81,11 +94,19 @@ class Enqueues {
 			return;
 		}
 
+		$asset_file = OLD_POST_NOTICE_PLUGIN_DIR_PATH . 'assets/public.asset.php';
+		$asset      = file_exists( $asset_file )
+			? require $asset_file
+			: array(
+				'dependencies' => array(),
+				'version'      => OLD_POST_NOTICE_PLUGIN_VERSION,
+			);
+
 		wp_enqueue_style(
 			'old-post-notice-public',
-			OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/public.min.css',
+			OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/public.css',
 			array(),
-			OLD_POST_NOTICE_PLUGIN_VERSION
+			$asset['version']
 		);
 	}
 }
