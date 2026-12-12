@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Old Post Notice
  * Plugin URI: https://wordpress.org/plugins/old-post-notice/
- * Description: Automatically display a customizable notice on posts older than a set number of days.
+ * Description: Warn readers about outdated content by showing a customizable notice on old WordPress posts after a set number of days.
  * Author: David Allsop
  * Author URI: https://davidallsop.com
  * Version: 2.3.1
