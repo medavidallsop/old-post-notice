@@ -31,6 +31,7 @@ use OPN\OldPostNotice\Settings;
 use OPN\OldPostNotice\Lifecycle\Activator;
 use OPN\OldPostNotice\Lifecycle\Deactivator;
 use OPN\OldPostNotice\Lifecycle\Installer;
+use OPN\OldPostNotice\Lifecycle\Uninstaller;
 use OPN\OldPostNotice\Lifecycle\Updater;
 
 if ( ! class_exists( 'Old_Post_Notice' ) ) {
@@ -107,6 +108,7 @@ if ( ! class_exists( 'Old_Post_Notice' ) ) {
 		private function init_hooks(): void {
 			register_activation_hook( __FILE__, array( Activator::class, 'activate' ) );
 			register_deactivation_hook( __FILE__, array( Deactivator::class, 'deactivate' ) );
+			register_uninstall_hook( __FILE__, array( Uninstaller::class, 'run' ) );
 			add_action( 'init', array( $this, 'install_or_update' ) );
 		}
 
