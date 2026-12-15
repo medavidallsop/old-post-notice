@@ -33,6 +33,23 @@ class Enqueues_Test extends Test_Case {
 	 * @return void
 	 */
 	public function test_enqueue_admin_assets_loads_on_settings_page(): void {
+		$asset_file = OLD_POST_NOTICE_PLUGIN_DIR_PATH . 'assets/admin.asset.php';
+		$asset      = file_exists( $asset_file )
+			? require $asset_file
+			: array(
+				'dependencies' => array(),
+				'version'      => OLD_POST_NOTICE_PLUGIN_VERSION,
+			);
+		$script_dependencies = array_unique(
+			array_merge(
+				$asset['dependencies'],
+				array(
+					'jquery',
+					'wp-color-picker',
+				)
+			)
+		);
+
 		Functions\expect( 'wp_enqueue_style' )
 			->once()
 			->with( 'wp-color-picker' );
@@ -41,8 +58,8 @@ class Enqueues_Test extends Test_Case {
 			->with(
 				'old-post-notice-admin',
 				OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/admin.js',
-				array( 'jquery', 'wp-color-picker' ),
-				OLD_POST_NOTICE_PLUGIN_VERSION,
+				$script_dependencies,
+				$asset['version'],
 				true
 			);
 		Functions\expect( 'wp_enqueue_style' )
@@ -51,7 +68,7 @@ class Enqueues_Test extends Test_Case {
 				'old-post-notice-admin',
 				OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/admin.css',
 				array(),
-				OLD_POST_NOTICE_PLUGIN_VERSION
+				$asset['version']
 			);
 
 		$enqueues = new Enqueues();
@@ -143,6 +160,14 @@ class Enqueues_Test extends Test_Case {
 	 * @return void
 	 */
 	public function test_enqueue_public_assets_loads_when_enabled_with_default_styling(): void {
+		$asset_file = OLD_POST_NOTICE_PLUGIN_DIR_PATH . 'assets/public.asset.php';
+		$asset      = file_exists( $asset_file )
+			? require $asset_file
+			: array(
+				'dependencies' => array(),
+				'version'      => OLD_POST_NOTICE_PLUGIN_VERSION,
+			);
+
 		Functions\when( 'is_singular' )->justReturn( true );
 		Functions\when( 'esc_html__' )->returnArg( 1 );
 		Functions\when( 'get_option' )->justReturn(
@@ -159,7 +184,7 @@ class Enqueues_Test extends Test_Case {
 				'old-post-notice-public',
 				OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/public.css',
 				array(),
-				OLD_POST_NOTICE_PLUGIN_VERSION
+				$asset['version']
 			);
 
 		$enqueues = new Enqueues();

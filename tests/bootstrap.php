@@ -17,7 +17,7 @@ if ( ! defined( 'OLD_POST_NOTICE_PLUGIN_BASENAME' ) ) {
 }
 
 if ( ! defined( 'OLD_POST_NOTICE_PLUGIN_DIR_PATH' ) ) {
-	define( 'OLD_POST_NOTICE_PLUGIN_DIR_PATH', '/tmp/old-post-notice/' );
+	define( 'OLD_POST_NOTICE_PLUGIN_DIR_PATH', dirname( __DIR__ ) . '/' );
 }
 
 if ( ! defined( 'OLD_POST_NOTICE_PLUGIN_DIR_URL' ) ) {

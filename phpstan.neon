@@ -6,7 +6,6 @@ parameters:
 	tmpDir: .phpstan.cache
 	paths:
 		- old-post-notice.php
-		- uninstall.php
 		- src/
 	excludePaths:
 		- vendor/
