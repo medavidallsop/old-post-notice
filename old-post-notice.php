@@ -108,7 +108,7 @@ if ( ! class_exists( 'Old_Post_Notice' ) ) {
 		private function init_hooks(): void {
 			register_activation_hook( __FILE__, array( Activator::class, 'activate' ) );
 			register_deactivation_hook( __FILE__, array( Deactivator::class, 'deactivate' ) );
-			register_uninstall_hook( __FILE__, array( Uninstaller::class, 'run' ) );
+			register_uninstall_hook( __FILE__, array( Uninstaller::class, 'uninstall' ) );
 			add_action( 'init', array( $this, 'install_or_update' ) );
 		}
 

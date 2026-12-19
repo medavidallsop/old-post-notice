@@ -21,7 +21,7 @@ class Uninstaller {
 	 * @return void
 	 * @since 2.0.0
 	 */
-	public static function run(): void {
+	public static function uninstall(): void {
 		delete_option( 'old_post_notice_settings' );
 		delete_option( 'old_post_notice_version' );
 	}
