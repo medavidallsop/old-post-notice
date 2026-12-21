@@ -29,6 +29,8 @@ class Settings {
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
 		add_action( 'admin_menu', array( $this, 'add_settings_page' ) );
 		add_filter( 'plugin_action_links_' . OLD_POST_NOTICE_PLUGIN_BASENAME, array( $this, 'settings_plugin_action_link' ) );
+		add_filter( 'admin_footer_text', array( $this, 'filter_admin_footer_text' ) );
+		add_filter( 'update_footer', array( $this, 'filter_update_footer' ), 11 );
 	}
 
 	/**
@@ -350,5 +352,48 @@ class Settings {
 	public function settings_plugin_action_link( array $links ): array {
 		array_unshift( $links, '<a href="' . esc_url( get_admin_url() . 'options-general.php?page=old-post-notice' ) . '">' . esc_html__( 'Settings', 'old-post-notice' ) . '</a>' );
 		return $links;
+	}
+
+	/**
+	 * Filter the admin footer text on the Old Post Notice settings page.
+	 *
+	 * @param string $text Default footer text.
+	 * @return string
+	 * @since 2.4.0
+	 */
+	public function filter_admin_footer_text( string $text ): string {
+		$screen = get_current_screen();
+		if ( ! $screen || 'settings_page_old-post-notice' !== $screen->id ) {
+			return $text;
+		}
+
+		$review_url = 'https://wordpress.org/support/plugin/old-post-notice/reviews/?rate=5#new-post';
+
+		return sprintf(
+			/* translators: %1$s: opening link tag to WordPress.org reviews, %2$s: closing link tag */
+			__( 'Like Old Post Notice? Leave us a %1$s★★★★★%2$s review!', 'old-post-notice' ),
+			'<a href="' . esc_url( $review_url ) . '" target="_blank" rel="noopener noreferrer">',
+			'</a>'
+		);
+	}
+
+	/**
+	 * Filter the admin footer version text on the Old Post Notice settings page.
+	 *
+	 * @param string $text Default version text.
+	 * @return string
+	 * @since 2.4.0
+	 */
+	public function filter_update_footer( string $text ): string {
+		$screen = get_current_screen();
+		if ( ! $screen || 'settings_page_old-post-notice' !== $screen->id ) {
+			return $text;
+		}
+
+		return sprintf(
+			/* translators: %s: plugin version number */
+			esc_html__( 'Old Post Notice %s', 'old-post-notice' ),
+			esc_html( OLD_POST_NOTICE_PLUGIN_VERSION )
+		);
 	}
 }

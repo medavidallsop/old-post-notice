@@ -203,4 +203,67 @@ class Settings_Test extends Test_Case {
 		$this->assertStringContainsString( 'options-general.php?page=old-post-notice', $links[0] );
 		$this->assertStringContainsString( 'Settings', $links[0] );
 	}
+
+	/**
+	 * Admin footer review text is only replaced on the settings page.
+	 *
+	 * @return void
+	 */
+	public function test_filter_admin_footer_text_on_settings_page(): void {
+		Functions\when( 'esc_url' )->returnArg( 1 );
+		Functions\when( '__' )->alias(
+			static function ( $text ) {
+				return $text;
+			}
+		);
+		Functions\when( 'get_current_screen' )->justReturn(
+			(object) array(
+				'id' => 'settings_page_old-post-notice',
+			)
+		);
+
+		$settings = new Settings();
+		$text     = $settings->filter_admin_footer_text( 'Thank you for creating with WordPress.' );
+
+		$this->assertStringContainsString( 'Like Old Post Notice?', $text );
+		$this->assertStringContainsString( 'wordpress.org/support/plugin/old-post-notice/reviews', $text );
+	}
+
+	/**
+	 * Admin footer review text is left alone on other screens.
+	 *
+	 * @return void
+	 */
+	public function test_filter_admin_footer_text_leaves_other_screens_alone(): void {
+		Functions\when( 'get_current_screen' )->justReturn(
+			(object) array(
+				'id' => 'dashboard',
+			)
+		);
+
+		$settings = new Settings();
+		$text     = $settings->filter_admin_footer_text( 'Thank you for creating with WordPress.' );
+
+		$this->assertSame( 'Thank you for creating with WordPress.', $text );
+	}
+
+	/**
+	 * Update footer shows the plugin version on the settings page.
+	 *
+	 * @return void
+	 */
+	public function test_filter_update_footer_on_settings_page(): void {
+		Functions\when( 'esc_html__' )->returnArg( 1 );
+		Functions\when( 'esc_html' )->returnArg( 1 );
+		Functions\when( 'get_current_screen' )->justReturn(
+			(object) array(
+				'id' => 'settings_page_old-post-notice',
+			)
+		);
+
+		$settings = new Settings();
+		$text     = $settings->filter_update_footer( 'Version 6.9' );
+
+		$this->assertSame( 'Old Post Notice ' . OLD_POST_NOTICE_PLUGIN_VERSION, $text );
+	}
 }

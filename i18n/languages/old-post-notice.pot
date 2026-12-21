@@ -8,14 +8,14 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T15:01:02+00:00\n"
+"POT-Creation-Date: 2026-12-21T21:39:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: old-post-notice\n"
 
 #. Plugin Name of the plugin
 #: old-post-notice.php:3
-#: src/Settings.php:321
+#: src/Settings.php:323
 msgid "Old Post Notice"
 msgstr ""
 
@@ -48,16 +48,28 @@ msgstr ""
 msgid "Settings saved."
 msgstr ""
 
-#: src/Settings.php:43
+#: src/Settings.php:45
 msgid "This [post_type] is old, the information may be outdated."
 msgstr ""
 
-#: src/Settings.php:320
+#: src/Settings.php:322
 msgid "Old Post Notice Settings"
 msgstr ""
 
-#: src/Settings.php:351
+#: src/Settings.php:353
 msgid "Settings"
+msgstr ""
+
+#. translators: %1$s: opening link tag to WordPress.org reviews, %2$s: closing link tag
+#: src/Settings.php:374
+#, php-format
+msgid "Like Old Post Notice? Leave us a %1$s★★★★★%2$s review!"
+msgstr ""
+
+#. translators: %s: plugin version number
+#: src/Settings.php:395
+#, php-format
+msgid "Old Post Notice %s"
 msgstr ""
 
 #: assets/admin.js:1
