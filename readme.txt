@@ -2,9 +2,9 @@
 Contributors: medavidallsop
 Donate link: https://github.com/sponsors/medavidallsop
 Tags: outdated content, old posts, content notice, archive posts, post date
-Stable tag: 2.3.1
+Stable tag: 2.4.0
 Requires PHP: 7.4
-Requires at least: 5.5
+Requires at least: 6.6
 Tested up to: 7.1
 License: GNU General Public License v3.0
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -114,6 +114,11 @@ Please see [this documentation](https://wordpress.org/support/article/managing-p
 Please see [this documentation](https://wordpress.org/documentation/article/manage-plugins/#updating-plugins).
 
 == Changelog ==
+
+= 2.4.0 - 0000-00-00 =
+* Update: Replace the classic settings form with a React settings screen using WordPress admin components
+* Update: Raise the minimum WordPress version to 6.6
+* Update: Store the enable setting as a boolean and the days setting as an integer
 
 = 2.3.1 - 2026-12-01 =
 * Fix: Output `[post_type]` placeholder in lowercase (e.g. "This post is old" instead of "This Post is old")

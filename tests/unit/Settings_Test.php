@@ -25,9 +25,9 @@ class Settings_Test extends Test_Case {
 
 		$defaults = Settings::get_default_settings();
 
-		$this->assertSame( '1', $defaults['enable'] );
+		$this->assertTrue( $defaults['enable'] );
 		$this->assertSame( 'This [post_type] is old, the information may be outdated.', $defaults['notice'] );
-		$this->assertSame( '365', $defaults['days'] );
+		$this->assertSame( 365, $defaults['days'] );
 		$this->assertSame( 'published', $defaults['date'] );
 		$this->assertSame( 'before', $defaults['position'] );
 		$this->assertSame( 'default', $defaults['styling'] );
@@ -50,14 +50,14 @@ class Settings_Test extends Test_Case {
 
 		$settings = Settings::get_settings();
 
-		$this->assertSame( '0', $settings['enable'] );
-		$this->assertSame( '365', $settings['days'] );
+		$this->assertFalse( $settings['enable'] );
+		$this->assertSame( 365, $settings['days'] );
 		$this->assertSame( 'before', $settings['position'] );
 		$this->assertSame( array( 'post' ), $settings['post_types'] );
 	}
 
 	/**
-	 * get_settings prefers saved values over defaults.
+	 * get_settings prefers saved values over defaults and normalizes legacy types.
 	 *
 	 * @return void
 	 */
@@ -80,9 +80,9 @@ class Settings_Test extends Test_Case {
 
 		$settings = Settings::get_settings();
 
-		$this->assertSame( '1', $settings['enable'] );
+		$this->assertTrue( $settings['enable'] );
 		$this->assertSame( 'Custom notice [date]', $settings['notice'] );
-		$this->assertSame( '30', $settings['days'] );
+		$this->assertSame( 30, $settings['days'] );
 		$this->assertSame( 'modified', $settings['date'] );
 		$this->assertSame( 'after', $settings['position'] );
 		$this->assertSame( 'none', $settings['styling'] );
@@ -91,23 +91,20 @@ class Settings_Test extends Test_Case {
 	}
 
 	/**
-	 * sanitize_settings sanitizes notice as post HTML and other fields as text.
+	 * sanitize_settings sanitizes notice as post HTML and stores typed values.
 	 *
 	 * @return void
 	 */
 	public function test_sanitize_settings_sanitizes_notice_and_text_fields(): void {
+		Functions\when( 'esc_html__' )->returnArg( 1 );
 		Functions\expect( 'wp_kses_post' )
 			->once()
 			->with( '<p>Old post</p>' )
 			->andReturn( '<p>Old post</p>' );
-		Functions\expect( 'sanitize_text_field' )
-			->times( 2 )
-			->andReturnUsing(
-				static function ( $value ) {
-					return $value;
-				}
-			);
+		Functions\when( 'sanitize_text_field' )->returnArg( 1 );
+		Functions\when( 'sanitize_hex_color' )->returnArg( 1 );
 		Functions\when( 'get_post_types' )->justReturn( array() );
+		Functions\when( 'sanitize_key' )->returnArg( 1 );
 
 		$settings  = new Settings();
 		$sanitized = $settings->sanitize_settings(
@@ -119,8 +116,8 @@ class Settings_Test extends Test_Case {
 		);
 
 		$this->assertSame( '<p>Old post</p>', $sanitized['notice'] );
-		$this->assertSame( '100', $sanitized['days'] );
-		$this->assertSame( '1', $sanitized['enable'] );
+		$this->assertSame( 100, $sanitized['days'] );
+		$this->assertTrue( $sanitized['enable'] );
 		$this->assertSame( array( 'post' ), $sanitized['post_types'] );
 	}
 
@@ -130,14 +127,18 @@ class Settings_Test extends Test_Case {
 	 * @return void
 	 */
 	public function test_sanitize_settings_sanitizes_post_types(): void {
-		$post = new stdClass();
-		$post->name = 'post';
+		$post         = new stdClass();
+		$post->name   = 'post';
 		$post->labels = (object) array( 'singular_name' => 'Post' );
 
-		$page = new stdClass();
-		$page->name = 'page';
+		$page         = new stdClass();
+		$page->name   = 'page';
 		$page->labels = (object) array( 'singular_name' => 'Page' );
 
+		Functions\when( 'esc_html__' )->returnArg( 1 );
+		Functions\when( 'wp_kses_post' )->returnArg( 1 );
+		Functions\when( 'sanitize_text_field' )->returnArg( 1 );
+		Functions\when( 'sanitize_hex_color' )->returnArg( 1 );
 		Functions\when( 'get_post_types' )->justReturn(
 			array(
 				'post' => $post,
@@ -158,6 +159,31 @@ class Settings_Test extends Test_Case {
 		);
 
 		$this->assertSame( array( 'page', 'post' ), $sanitized['post_types'] );
+	}
+
+	/**
+	 * Invalid colors fall back to defaults.
+	 *
+	 * @return void
+	 */
+	public function test_sanitize_settings_falls_back_for_invalid_colors(): void {
+		Functions\when( 'esc_html__' )->returnArg( 1 );
+		Functions\when( 'wp_kses_post' )->returnArg( 1 );
+		Functions\when( 'sanitize_text_field' )->returnArg( 1 );
+		Functions\when( 'sanitize_hex_color' )->justReturn( null );
+		Functions\when( 'get_post_types' )->justReturn( array() );
+		Functions\when( 'sanitize_key' )->returnArg( 1 );
+
+		$settings  = new Settings();
+		$sanitized = $settings->sanitize_settings(
+			array(
+				'color_background' => 'not-a-color',
+				'color_text'       => 'also-bad',
+			)
+		);
+
+		$this->assertSame( '#0000ff', $sanitized['color_background'] );
+		$this->assertSame( '#ffffff', $sanitized['color_text'] );
 	}
 
 	/**

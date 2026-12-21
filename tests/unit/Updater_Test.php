@@ -59,6 +59,19 @@ class Updater_Test extends Test_Case {
 
 		Functions\expect( 'update_option' )
 			->once()
+			->with(
+				'old_post_notice_settings',
+				array(
+					'enable'     => true,
+					'notice'     => 'Old notice',
+					'days'       => 365,
+					'post_types' => array( 'post' ),
+				)
+			)
+			->andReturn( true );
+
+		Functions\expect( 'update_option' )
+			->once()
 			->with( 'old_post_notice_version', OLD_POST_NOTICE_PLUGIN_VERSION )
 			->andReturn( true );
 
@@ -80,6 +93,54 @@ class Updater_Test extends Test_Case {
 				return array();
 			}
 		);
+
+		Functions\expect( 'update_option' )
+			->once()
+			->with( 'old_post_notice_version', OLD_POST_NOTICE_PLUGIN_VERSION )
+			->andReturn( true );
+
+		Updater::update();
+	}
+
+	/**
+	 * Upgrading to 2.4.0 stores enable as a boolean and days as an integer.
+	 *
+	 * @return void
+	 */
+	public function test_update_normalizes_setting_types_for_2_4_0(): void {
+		$saved_settings = array(
+			'enable'     => '0',
+			'notice'     => 'Old notice',
+			'days'       => '90',
+			'post_types' => array( 'post' ),
+		);
+
+		Functions\when( 'get_option' )->alias(
+			static function ( $option ) use ( $saved_settings ) {
+				if ( 'old_post_notice_version' === $option ) {
+					return '2.3.1';
+				}
+
+				if ( 'old_post_notice_settings' === $option ) {
+					return $saved_settings;
+				}
+
+				return false;
+			}
+		);
+
+		Functions\expect( 'update_option' )
+			->once()
+			->with(
+				'old_post_notice_settings',
+				array(
+					'enable'     => false,
+					'notice'     => 'Old notice',
+					'days'       => 90,
+					'post_types' => array( 'post' ),
+				)
+			)
+			->andReturn( true );
 
 		Functions\expect( 'update_option' )
 			->once()

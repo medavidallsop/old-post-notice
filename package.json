@@ -1,6 +1,6 @@
 {
 	"name": "@opn/old-post-notice",
-	"version": "2.3.1",
+	"version": "2.4.0",
 	"scripts": {
 		"build": "wp-scripts build --webpack-src-dir=client",
 		"build:i18n": "pnpm run build && composer run-script i18n-makepot && composer run-script i18n-updatepo && composer run-script i18n-makemo && composer run-script i18n-makejson",

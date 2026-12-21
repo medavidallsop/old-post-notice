@@ -39,9 +39,9 @@ class Settings {
 	 */
 	public static function get_default_settings(): array {
 		return array(
-			'enable'           => '1',
+			'enable'           => true,
 			'notice'           => esc_html__( 'This [post_type] is old, the information may be outdated.', 'old-post-notice' ),
-			'days'             => '365',
+			'days'             => 365,
 			'date'             => 'published',
 			'position'         => 'before',
 			'styling'          => 'default',
@@ -52,7 +52,7 @@ class Settings {
 	}
 
 	/**
-	 * Get settings with defaults applied.
+	 * Get settings with defaults applied and legacy values normalized.
 	 *
 	 * @return array Settings array with defaults applied.
 	 * @since 2.0.0
@@ -61,14 +61,18 @@ class Settings {
 		$saved_settings = get_option( self::OPTION_NAME, array() );
 		$defaults       = self::get_default_settings();
 
+		if ( ! is_array( $saved_settings ) ) {
+			$saved_settings = array();
+		}
+
 		$post_types = $defaults['post_types'];
 		if ( isset( $saved_settings['post_types'] ) && is_array( $saved_settings['post_types'] ) && ! empty( $saved_settings['post_types'] ) ) {
 			$post_types = array_values( $saved_settings['post_types'] );
 		}
 
-		return array(
-			// Missing enable means off (unchecked checkbox is omitted on save); new installs set enable via defaults.
-			'enable'           => isset( $saved_settings['enable'] ) ? $saved_settings['enable'] : '0',
+		$merged = array(
+			// Missing enable means off; new installs set enable via defaults.
+			'enable'           => array_key_exists( 'enable', $saved_settings ) ? $saved_settings['enable'] : false,
 			'notice'           => isset( $saved_settings['notice'] ) ? $saved_settings['notice'] : $defaults['notice'],
 			'days'             => isset( $saved_settings['days'] ) ? $saved_settings['days'] : $defaults['days'],
 			'date'             => isset( $saved_settings['date'] ) ? $saved_settings['date'] : $defaults['date'],
@@ -78,6 +82,89 @@ class Settings {
 			'color_text'       => isset( $saved_settings['color_text'] ) ? $saved_settings['color_text'] : $defaults['color_text'],
 			'post_types'       => $post_types,
 		);
+
+		return self::normalize_settings( $merged );
+	}
+
+	/**
+	 * Normalize stored settings to the current boolean and integer types.
+	 *
+	 * Existing installs may still have enable stored as '1'/'0' and days as a string.
+	 *
+	 * @param array $settings Settings array.
+	 * @return array Normalized settings.
+	 * @since 2.4.0
+	 */
+	public static function normalize_settings( array $settings ): array {
+		$defaults = self::get_default_settings();
+
+		$settings['enable'] = self::normalize_enable( $settings['enable'] ?? false );
+		$settings['days']   = self::normalize_days( $settings['days'] ?? $defaults['days'] );
+
+		$date             = isset( $settings['date'] ) ? (string) $settings['date'] : $defaults['date'];
+		$settings['date'] = in_array( $date, array( 'published', 'modified' ), true ) ? $date : $defaults['date'];
+
+		$position             = isset( $settings['position'] ) ? (string) $settings['position'] : $defaults['position'];
+		$settings['position'] = in_array( $position, array( 'before', 'after' ), true ) ? $position : $defaults['position'];
+
+		$styling             = isset( $settings['styling'] ) ? (string) $settings['styling'] : $defaults['styling'];
+		$settings['styling'] = in_array( $styling, array( 'default', 'none' ), true ) ? $styling : $defaults['styling'];
+
+		$settings['notice']           = isset( $settings['notice'] ) ? (string) $settings['notice'] : $defaults['notice'];
+		$settings['color_background'] = isset( $settings['color_background'] ) ? (string) $settings['color_background'] : $defaults['color_background'];
+		$settings['color_text']       = isset( $settings['color_text'] ) ? (string) $settings['color_text'] : $defaults['color_text'];
+
+		if ( ! isset( $settings['post_types'] ) || ! is_array( $settings['post_types'] ) || empty( $settings['post_types'] ) ) {
+			$settings['post_types'] = $defaults['post_types'];
+		} else {
+			$settings['post_types'] = array_values( $settings['post_types'] );
+		}
+
+		return $settings;
+	}
+
+	/**
+	 * Normalize the enable setting to a boolean.
+	 *
+	 * @param mixed $value Stored enable value.
+	 * @return bool
+	 * @since 2.4.0
+	 */
+	public static function normalize_enable( $value ): bool {
+		if ( is_bool( $value ) ) {
+			return $value;
+		}
+
+		if ( is_int( $value ) || is_float( $value ) ) {
+			return 1 === (int) $value;
+		}
+
+		if ( is_string( $value ) ) {
+			return in_array( strtolower( $value ), array( '1', 'true', 'yes', 'on' ), true );
+		}
+
+		return false;
+	}
+
+	/**
+	 * Normalize the days setting to an integer within the allowed range.
+	 *
+	 * @param mixed $value Stored days value.
+	 * @return int
+	 * @since 2.4.0
+	 */
+	public static function normalize_days( $value ): int {
+		$days = is_numeric( $value ) ? (int) $value : 365;
+
+		if ( $days < 1 ) {
+			return 1;
+		}
+
+		if ( $days > 36525 ) {
+			return 36525;
+		}
+
+		return $days;
 	}
 
 	/**
@@ -108,13 +195,32 @@ class Settings {
 	}
 
 	/**
+	 * Get public post types formatted for the React settings UI.
+	 *
+	 * @return array<int, array{value:string,label:string}>
+	 * @since 2.4.0
+	 */
+	public static function get_post_types_for_ui(): array {
+		$available  = self::get_available_post_types();
+		$post_types = array();
+
+		foreach ( $available as $value => $label ) {
+			$post_types[] = array(
+				'value' => (string) $value,
+				'label' => (string) $label,
+			);
+		}
+
+		return $post_types;
+	}
+
+	/**
 	 * Register the settings.
 	 *
 	 * @return void
 	 * @since 2.0.0
 	 */
 	public function register_settings(): void {
-
 		register_setting(
 			'old-post-notice',
 			self::OPTION_NAME,
@@ -123,136 +229,58 @@ class Settings {
 				'type'              => 'array',
 			)
 		);
-
-		add_settings_section(
-			'old-post-notice-section',
-			'',
-			'__return_false',
-			'old-post-notice'
-		);
-
-		$fields = array(
-			array(
-				'id'          => 'enable',
-				'label'       => esc_html__( 'Enable', 'old-post-notice' ),
-				'description' => esc_html__( 'Toggle the display of the old post notice.', 'old-post-notice' ),
-				'type'        => 'checkbox',
-			),
-			array(
-				'id'          => 'post_types',
-				'label'       => esc_html__( 'Post types', 'old-post-notice' ),
-				'description' => esc_html__( 'Choose which post types can show the notice. Posts are selected by default.', 'old-post-notice' ),
-				'type'        => 'post_types',
-			),
-			array(
-				'id'          => 'notice',
-				'label'       => esc_html__( 'Notice', 'old-post-notice' ),
-				'description' => sprintf(
-					/* translators: 1: date placeholder, 2: post type placeholder. */
-					esc_html__( 'Enter the message to display on old content. Use %1$s to insert the date and %2$s to insert the singular post type label (for example, Post or Page).', 'old-post-notice' ),
-					'<code>[date]</code>',
-					'<code>[post_type]</code>'
-				),
-				'type'        => 'textarea',
-			),
-			array(
-				'id'          => 'days',
-				'label'       => esc_html__( 'Days', 'old-post-notice' ),
-				'description' => esc_html__( 'Set the number of days after which a post is considered old and the notice will appear.', 'old-post-notice' ),
-				'type'        => 'number',
-			),
-			array(
-				'id'          => 'date',
-				'label'       => esc_html__( 'Date', 'old-post-notice' ),
-				'description' => esc_html__( 'Choose whether to base the notice on the post\'s published or last modified date.', 'old-post-notice' ),
-				'type'        => 'select',
-				'options'     => array(
-					'published' => esc_html__( 'Published date', 'old-post-notice' ),
-					'modified'  => esc_html__( 'Modified date', 'old-post-notice' ),
-				),
-			),
-			array(
-				'id'          => 'position',
-				'label'       => esc_html__( 'Position', 'old-post-notice' ),
-				'description' => esc_html__( 'Select where the notice should appear within the post.', 'old-post-notice' ),
-				'type'        => 'select',
-				'options'     => array(
-					'before' => esc_html__( 'Before the content', 'old-post-notice' ),
-					'after'  => esc_html__( 'After the content', 'old-post-notice' ),
-				),
-			),
-			array(
-				'id'          => 'styling',
-				'label'       => esc_html__( 'Styling', 'old-post-notice' ),
-				// translators: %s: class name.
-				'description' => sprintf( esc_html__( 'Select the styling type. The Default option applies basic styling using the colors defined below. Choose None to style the notice manually via CSS (targeting the %s class).', 'old-post-notice' ), '<code>old-post-notice</code>' ),
-				'type'        => 'select',
-				'options'     => array(
-					'default' => esc_html__( 'Default', 'old-post-notice' ),
-					'none'    => esc_html__( 'None', 'old-post-notice' ),
-				),
-			),
-			array(
-				'id'          => 'color_background',
-				'label'       => esc_html__( 'Background color', 'old-post-notice' ),
-				'description' => esc_html__( 'Background color of the notice (applies when using the Default styling option).', 'old-post-notice' ),
-				'type'        => 'color',
-			),
-			array(
-				'id'          => 'color_text',
-				'label'       => esc_html__( 'Text color', 'old-post-notice' ),
-				'description' => esc_html__( 'Text color of the notice (applies when using the Default styling option).', 'old-post-notice' ),
-				'type'        => 'color',
-			),
-		);
-
-		foreach ( $fields as $field ) {
-			add_settings_field(
-				$field['id'],
-				$field['label'],
-				array( $this, 'render_settings_field' ),
-				'old-post-notice',
-				'old-post-notice-section',
-				array(
-					'label_for' => $field['id'],
-					'field'     => $field,
-				)
-			);
-		}
 	}
 
 	/**
 	 * Sanitize the settings.
 	 *
-	 * @param array $settings The settings to sanitize.
+	 * @param mixed $settings The settings to sanitize.
 	 * @return array Sanitized settings.
 	 * @since 2.0.0
 	 */
-	public function sanitize_settings( array $settings ): array {
-		$sanitized_settings = array();
-		$available_types    = array_keys( self::get_available_post_types() );
+	public function sanitize_settings( $settings ): array {
+		$defaults        = self::get_default_settings();
+		$available_types = array_keys( self::get_available_post_types() );
 
-		foreach ( $settings as $key => $value ) {
-			if ( 'notice' === $key ) {
-				$sanitized_settings[ $key ] = wp_kses_post( $value );
-			} elseif ( 'post_types' === $key ) {
-				$sanitized_settings[ $key ] = self::sanitize_post_types( $value, $available_types );
-			} else {
-				$sanitized_settings[ $key ] = sanitize_text_field( $value );
-			}
+		if ( ! is_array( $settings ) ) {
+			$settings = array();
 		}
 
-		if ( ! isset( $sanitized_settings['post_types'] ) ) {
-			$sanitized_settings['post_types'] = array( 'post' );
+		$notice   = isset( $settings['notice'] ) ? wp_kses_post( (string) $settings['notice'] ) : $defaults['notice'];
+		$date     = isset( $settings['date'] ) ? sanitize_text_field( (string) $settings['date'] ) : $defaults['date'];
+		$position = isset( $settings['position'] ) ? sanitize_text_field( (string) $settings['position'] ) : $defaults['position'];
+		$styling  = isset( $settings['styling'] ) ? sanitize_text_field( (string) $settings['styling'] ) : $defaults['styling'];
+
+		$color_background = isset( $settings['color_background'] ) ? sanitize_hex_color( (string) $settings['color_background'] ) : $defaults['color_background'];
+		$color_text       = isset( $settings['color_text'] ) ? sanitize_hex_color( (string) $settings['color_text'] ) : $defaults['color_text'];
+
+		if ( ! is_string( $color_background ) || '' === $color_background ) {
+			$color_background = $defaults['color_background'];
 		}
 
-		return $sanitized_settings;
+		if ( ! is_string( $color_text ) || '' === $color_text ) {
+			$color_text = $defaults['color_text'];
+		}
+
+		$sanitized = array(
+			'enable'           => self::normalize_enable( $settings['enable'] ?? false ),
+			'notice'           => $notice,
+			'days'             => self::normalize_days( $settings['days'] ?? $defaults['days'] ),
+			'date'             => $date,
+			'position'         => $position,
+			'styling'          => $styling,
+			'color_background' => $color_background,
+			'color_text'       => $color_text,
+			'post_types'       => self::sanitize_post_types( $settings['post_types'] ?? array( 'post' ), $available_types ),
+		);
+
+		return self::normalize_settings( $sanitized );
 	}
 
 	/**
 	 * Sanitize selected post types.
 	 *
-	 * @param mixed $value          Submitted post types value.
+	 * @param mixed $value           Submitted post types value.
 	 * @param array $available_types Allowed post type slugs.
 	 * @return array
 	 * @since 2.3.0
@@ -282,120 +310,6 @@ class Settings {
 	}
 
 	/**
-	 * Render the settings field.
-	 *
-	 * @param array $args The arguments for the field.
-	 * @return void
-	 * @since 2.0.0
-	 */
-	public function render_settings_field( array $args ): void {
-
-		$field            = $args['field'];
-		$settings         = get_option( self::OPTION_NAME );
-		$show_description = false;
-
-		if ( 'checkbox' === $field['type'] ) {
-
-			?>
-
-			<input type="checkbox" id="<?php echo esc_attr( $field['id'] ); ?>" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field['id'] ); ?>]" value="1"<?php echo isset( $settings[ $field['id'] ] ) ? ( checked( $settings[ $field['id'] ], 1, false ) ) : ( '' ); ?>>
-
-			<?php
-
-			$show_description = true;
-
-		} elseif ( 'post_types' === $field['type'] ) {
-
-			$selected_post_types  = isset( $settings['post_types'] ) && is_array( $settings['post_types'] ) ? $settings['post_types'] : array( 'post' );
-			$available_post_types = self::get_available_post_types();
-
-			?>
-
-			<fieldset id="<?php echo esc_attr( $field['id'] ); ?>" class="old-post-notice-post-types">
-				<?php foreach ( $available_post_types as $post_type => $label ) { ?>
-					<label>
-						<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[post_types][]" value="<?php echo esc_attr( $post_type ); ?>"<?php checked( in_array( $post_type, $selected_post_types, true ) ); ?>>
-						<?php echo esc_html( $label ); ?>
-					</label>
-				<?php } ?>
-			</fieldset>
-
-			<?php
-
-			$show_description = true;
-
-		} elseif ( 'color' === $field['type'] ) {
-
-			?>
-
-			<input type="text" id="<?php echo esc_attr( $field['id'] ); ?>" class="old-post-notice-color-picker" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field['id'] ); ?>]" value="<?php echo isset( $settings[ $field['id'] ] ) ? esc_attr( $settings[ $field['id'] ] ) : ''; ?>">
-
-			<?php
-
-			$show_description = true;
-
-		} elseif ( 'number' === $field['type'] ) {
-
-			?>
-
-			<input type="number" id="<?php echo esc_attr( $field['id'] ); ?>" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field['id'] ); ?>]" value="<?php echo isset( $settings[ $field['id'] ] ) ? esc_attr( $settings[ $field['id'] ] ) : ''; ?>" min="1" step="1" max="36525">
-
-			<?php
-
-			$show_description = true;
-
-		} elseif ( 'select' === $field['type'] ) {
-
-			?>
-
-			<select id="<?php echo esc_attr( $field['id'] ); ?>" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field['id'] ); ?>]">
-				<?php
-				foreach ( $field['options'] as $key => $option ) {
-					?>
-					<option value="<?php echo esc_html( $key ); ?>"<?php echo isset( $settings[ $field['id'] ] ) ? ( selected( $settings[ $field['id'] ], $key, false ) ) : ( '' ); ?>><?php echo esc_html( $option ); ?></option>
-					<?php
-				}
-				?>
-			</select>
-
-			<?php
-
-			$show_description = true;
-
-		} elseif ( 'text' === $field['type'] ) {
-
-			?>
-
-			<input type="text" id="<?php echo esc_attr( $field['id'] ); ?>" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field['id'] ); ?>]" value="<?php echo isset( $settings[ $field['id'] ] ) ? esc_html( $settings[ $field['id'] ] ) : ''; ?>">
-
-			<?php
-
-			$show_description = true;
-
-		} elseif ( 'textarea' === $field['type'] ) {
-
-			?>
-
-			<textarea id="<?php echo esc_attr( $field['id'] ); ?>" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field['id'] ); ?>]"><?php echo isset( $settings[ $field['id'] ] ) ? esc_textarea( $settings[ $field['id'] ] ) : ''; ?></textarea>
-
-			<?php
-
-			$show_description = true;
-
-		}
-
-		if ( true === $show_description ) {
-
-			?>
-
-			<p class="description"><?php echo wp_kses_post( $field['description'] ); ?></p>
-
-			<?php
-
-		}
-	}
-
-	/**
 	 * Add the settings page.
 	 *
 	 * @return void
@@ -421,13 +335,7 @@ class Settings {
 		?>
 		<div id="old-post-notice-settings" class="wrap">
 			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
-			<form action="options.php" method="post">
-				<?php
-				settings_fields( 'old-post-notice' );
-				do_settings_sections( 'old-post-notice' );
-				submit_button();
-				?>
-			</form>
+			<div id="old-post-notice-app"></div>
 		</div>
 		<?php
 	}

@@ -43,28 +43,27 @@ class Enqueues {
 				'version'      => OLD_POST_NOTICE_PLUGIN_VERSION,
 			);
 
-		wp_enqueue_style( 'wp-color-picker' );
+		// WordPress components styles for the React admin UI.
+		wp_enqueue_style( 'wp-components' );
 
 		wp_enqueue_script(
 			'old-post-notice-admin',
 			OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/admin.js',
-			array_unique(
-				array_merge(
-					$asset['dependencies'],
-					array(
-						'jquery',
-						'wp-color-picker',
-					)
-				)
-			),
+			$asset['dependencies'],
 			$asset['version'],
 			true
+		);
+
+		wp_set_script_translations(
+			'old-post-notice-admin',
+			'old-post-notice',
+			OLD_POST_NOTICE_PLUGIN_DIR_PATH . 'i18n/languages'
 		);
 
 		wp_enqueue_style(
 			'old-post-notice-admin',
 			OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/admin.css',
-			array(),
+			array( 'wp-components' ),
 			$asset['version']
 		);
 	}
@@ -82,11 +81,10 @@ class Enqueues {
 		}
 
 		$settings  = Settings::get_settings();
-		$enable    = ( isset( $settings['enable'] ) ? $settings['enable'] : '0' );
 		$styling   = $settings['styling'];
 		$post_type = get_post_type();
 
-		if ( '1' !== $enable || 'none' === $styling ) {
+		if ( true !== $settings['enable'] || 'none' === $styling ) {
 			return;
 		}
 
