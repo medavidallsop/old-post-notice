@@ -314,10 +314,17 @@ function App() {
 				>
 					<SelectControl
 						label={__('Styling', 'old-post-notice')}
-						help={__(
-							'Select the styling type. The default option applies basic styling using the colors defined below. Choose none to style the notice manually via CSS targeting the old-post-notice class.',
-							'old-post-notice'
-						)}
+						help={
+							'none' === settings.styling
+								? __(
+										'None leaves the notice unstyled. Use CSS targeting the .old-post-notice class to style it.',
+										'old-post-notice'
+									)
+								: __(
+										'Default applies basic styling using the colors below.',
+										'old-post-notice'
+									)
+						}
 						value={settings.styling}
 						options={[
 							{
@@ -332,47 +339,52 @@ function App() {
 						onChange={(value) => updateField('styling', value)}
 					/>
 
-					<div className="opn-colors">
-						<BaseControl
-							id="opn-color-background"
-							className="opn-color-field"
-							label={__('Background color', 'old-post-notice')}
-						>
-							<p className="opn-color-field__help">
-								{__(
-									'Background color of the notice (applies when using the Default styling option).',
+					{'default' === settings.styling && (
+						<div className="opn-colors">
+							<BaseControl
+								id="opn-color-background"
+								className="opn-color-field"
+								label={__(
+									'Background color',
 									'old-post-notice'
 								)}
-							</p>
-							<ColorPicker
-								color={settings.color_background}
-								onChange={(value) =>
-									updateField('color_background', value)
-								}
-								enableAlpha={false}
-							/>
-						</BaseControl>
+							>
+								<p className="opn-color-field__help">
+									{__(
+										'Background color of the notice.',
+										'old-post-notice'
+									)}
+								</p>
+								<ColorPicker
+									color={settings.color_background}
+									onChange={(value) =>
+										updateField('color_background', value)
+									}
+									enableAlpha={false}
+								/>
+							</BaseControl>
 
-						<BaseControl
-							id="opn-color-text"
-							className="opn-color-field"
-							label={__('Text color', 'old-post-notice')}
-						>
-							<p className="opn-color-field__help">
-								{__(
-									'Text color of the notice (applies when using the Default styling option).',
-									'old-post-notice'
-								)}
-							</p>
-							<ColorPicker
-								color={settings.color_text}
-								onChange={(value) =>
-									updateField('color_text', value)
-								}
-								enableAlpha={false}
-							/>
-						</BaseControl>
-					</div>
+							<BaseControl
+								id="opn-color-text"
+								className="opn-color-field"
+								label={__('Text color', 'old-post-notice')}
+							>
+								<p className="opn-color-field__help">
+									{__(
+										'Text color of the notice.',
+										'old-post-notice'
+									)}
+								</p>
+								<ColorPicker
+									color={settings.color_text}
+									onChange={(value) =>
+										updateField('color_text', value)
+									}
+									enableAlpha={false}
+								/>
+							</BaseControl>
+						</div>
+					)}
 				</PanelBody>
 			</Panel>
 

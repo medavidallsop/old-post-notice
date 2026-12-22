@@ -8,7 +8,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T21:39:35+00:00\n"
+"POT-Creation-Date: 2026-12-22T14:19:47+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: old-post-notice\n"
@@ -63,7 +63,7 @@ msgstr ""
 #. translators: %1$s: opening link tag to WordPress.org reviews, %2$s: closing link tag
 #: src/Settings.php:374
 #, php-format
-msgid "Like Old Post Notice? Leave us a %1$s★★★★★%2$s review!"
+msgid "Like Old Post Notice? Leave a %1$s★★★★★%2$s review!"
 msgstr ""
 
 #. translators: %s: plugin version number
@@ -153,7 +153,11 @@ msgid "Styling"
 msgstr ""
 
 #: assets/admin.js:1
-msgid "Select the styling type. The default option applies basic styling using the colors defined below. Choose none to style the notice manually via CSS targeting the old-post-notice class."
+msgid "None leaves the notice unstyled. Use CSS targeting the .old-post-notice class to style it."
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Default applies basic styling using the colors below."
 msgstr ""
 
 #: assets/admin.js:1
@@ -169,7 +173,7 @@ msgid "Background color"
 msgstr ""
 
 #: assets/admin.js:1
-msgid "Background color of the notice (applies when using the Default styling option)."
+msgid "Background color of the notice."
 msgstr ""
 
 #: assets/admin.js:1
@@ -177,7 +181,7 @@ msgid "Text color"
 msgstr ""
 
 #: assets/admin.js:1
-msgid "Text color of the notice (applies when using the Default styling option)."
+msgid "Text color of the notice."
 msgstr ""
 
 #: assets/admin.js:1

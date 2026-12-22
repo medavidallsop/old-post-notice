@@ -371,7 +371,7 @@ class Settings {
 
 		return sprintf(
 			/* translators: %1$s: opening link tag to WordPress.org reviews, %2$s: closing link tag */
-			__( 'Like Old Post Notice? Leave us a %1$s★★★★★%2$s review!', 'old-post-notice' ),
+			__( 'Like Old Post Notice? Leave a %1$s★★★★★%2$s review!', 'old-post-notice' ),
 			'<a href="' . esc_url( $review_url ) . '" target="_blank" rel="noopener noreferrer">',
 			'</a>'
 		);
