@@ -264,6 +264,6 @@ class Settings_Test extends Test_Case {
 		$settings = new Settings();
 		$text     = $settings->filter_update_footer( 'Version 6.9' );
 
-		$this->assertSame( 'Old Post Notice ' . OLD_POST_NOTICE_PLUGIN_VERSION, $text );
+		$this->assertSame( 'Old Post Notice v' . OLD_POST_NOTICE_PLUGIN_VERSION, $text );
 	}
 }

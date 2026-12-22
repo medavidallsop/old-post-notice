@@ -393,7 +393,7 @@ class Settings {
 		return sprintf(
 			/* translators: %s: plugin version number */
 			esc_html__( 'Old Post Notice %s', 'old-post-notice' ),
-			esc_html( OLD_POST_NOTICE_PLUGIN_VERSION )
+			esc_html( 'v' . OLD_POST_NOTICE_PLUGIN_VERSION )
 		);
 	}
 }
