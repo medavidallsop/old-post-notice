@@ -40,34 +40,31 @@ class Enqueues_Test extends Test_Case {
 				'dependencies' => array(),
 				'version'      => OLD_POST_NOTICE_PLUGIN_VERSION,
 			);
-		$script_dependencies = array_unique(
-			array_merge(
-				$asset['dependencies'],
-				array(
-					'jquery',
-					'wp-color-picker',
-				)
-			)
-		);
-
 		Functions\expect( 'wp_enqueue_style' )
 			->once()
-			->with( 'wp-color-picker' );
+			->with( 'wp-components' );
 		Functions\expect( 'wp_enqueue_script' )
 			->once()
 			->with(
 				'old-post-notice-admin',
 				OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/admin.js',
-				$script_dependencies,
+				$asset['dependencies'],
 				$asset['version'],
 				true
+			);
+		Functions\expect( 'wp_set_script_translations' )
+			->once()
+			->with(
+				'old-post-notice-admin',
+				'old-post-notice',
+				OLD_POST_NOTICE_PLUGIN_DIR_PATH . 'i18n/languages'
 			);
 		Functions\expect( 'wp_enqueue_style' )
 			->once()
 			->with(
 				'old-post-notice-admin',
 				OLD_POST_NOTICE_PLUGIN_DIR_URL . 'assets/admin.css',
-				array(),
+				array( 'wp-components' ),
 				$asset['version']
 			);
 
@@ -98,7 +95,7 @@ class Enqueues_Test extends Test_Case {
 		Functions\when( 'esc_html__' )->returnArg( 1 );
 		Functions\when( 'get_option' )->justReturn(
 			array(
-				'enable'     => '0',
+				'enable'     => false,
 				'styling'    => 'default',
 				'post_types' => array( 'post' ),
 			)
@@ -120,7 +117,7 @@ class Enqueues_Test extends Test_Case {
 		Functions\when( 'esc_html__' )->returnArg( 1 );
 		Functions\when( 'get_option' )->justReturn(
 			array(
-				'enable'     => '1',
+				'enable'     => true,
 				'styling'    => 'none',
 				'post_types' => array( 'post' ),
 			)
@@ -142,7 +139,7 @@ class Enqueues_Test extends Test_Case {
 		Functions\when( 'esc_html__' )->returnArg( 1 );
 		Functions\when( 'get_option' )->justReturn(
 			array(
-				'enable'     => '1',
+				'enable'     => true,
 				'styling'    => 'default',
 				'post_types' => array( 'post' ),
 			)
@@ -172,7 +169,7 @@ class Enqueues_Test extends Test_Case {
 		Functions\when( 'esc_html__' )->returnArg( 1 );
 		Functions\when( 'get_option' )->justReturn(
 			array(
-				'enable'     => '1',
+				'enable'     => true,
 				'styling'    => 'default',
 				'post_types' => array( 'post' ),
 			)

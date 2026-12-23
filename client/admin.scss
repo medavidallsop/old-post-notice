@@ -1,23 +1,55 @@
-#old-post-notice-settings {
-	textarea {
-		height: 150px;
-		width: 500px;
+.opn-loading {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 240px;
+}
+
+.opn-app {
+	max-width: 760px;
+	margin-top: 16px;
+
+	.components-notice {
+		margin-block-end: 16px;
 	}
 
-	.old-post-notice-post-types {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 10px;
-		margin: 0;
-		border: 0;
-		padding: 0;
-
-		label {
-			display: inline-flex;
-			align-items: center;
-			gap: 6px;
-			margin: 0 !important;
-		}
+	.components-panel {
+		border: 1px solid #dcdcde;
 	}
+
+	.components-base-control {
+		margin-bottom: 16px;
+	}
+}
+
+.opn-post-types {
+	margin-top: 8px;
+}
+
+.opn-colors {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 24px;
+}
+
+.opn-color-field {
+	.components-base-control__label {
+		margin-bottom: 4px;
+	}
+
+	&__help {
+		margin: 0 0 12px;
+		color: var(--wpds-color-foreground-content-neutral-weak, #707070);
+		font-size: 12px;
+		line-height: 18px;
+	}
+}
+
+.opn-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 16px;
 }

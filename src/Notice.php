@@ -106,7 +106,7 @@ class Notice {
 		}
 
 		// Check if notice is enabled and has required settings.
-		if ( '1' !== $settings['enable'] || empty( $settings['notice'] ) || empty( $settings['days'] ) ) {
+		if ( true !== $settings['enable'] || empty( $settings['notice'] ) || empty( $settings['days'] ) ) {
 			return false;
 		}
 

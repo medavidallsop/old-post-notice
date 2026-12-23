@@ -1,152 +1,197 @@
 # If copying the contents of this file to a .po file remember to add a Language: xx_XX header.
 msgid ""
 msgstr ""
-"Project-Id-Version: Old Post Notice 2.3.1\n"
+"Project-Id-Version: Old Post Notice 2.4.0\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T19:59:19+00:00\n"
+"POT-Creation-Date: 2026-12-23T07:27:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: old-post-notice\n"
 
 #. Plugin Name of the plugin
-#: old-post-notice.php
-#: src/Settings.php:407
+#: old-post-notice.php:3
+#: src/Settings.php:323
 msgid "Old Post Notice"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: old-post-notice.php
+#: old-post-notice.php:4
 msgid "https://wordpress.org/plugins/old-post-notice/"
 msgstr ""
 
 #. Description of the plugin
-#: old-post-notice.php
-msgid "Automatically display a customizable notice on posts older than a set number of days."
+#: old-post-notice.php:5
+msgid "Warn readers about outdated content by showing a customizable notice on old WordPress posts after a set number of days."
 msgstr ""
 
 #. Author of the plugin
-#: old-post-notice.php
+#: old-post-notice.php:6
 msgid "David Allsop"
 msgstr ""
 
 #. Author URI of the plugin
-#: old-post-notice.php
+#: old-post-notice.php:7
 msgid "https://davidallsop.com"
 msgstr ""
 
-#: src/Settings.php:43
+#: src/Rest_Api.php:73
+msgid "You do not have permission to manage Old Post Notice settings."
+msgstr ""
+
+#: src/Rest_Api.php:119
+#: assets/admin.js:1
+msgid "Settings saved."
+msgstr ""
+
+#: src/Settings.php:45
 msgid "This [post_type] is old, the information may be outdated."
 msgstr ""
 
-#: src/Settings.php:137
-msgid "Enable"
-msgstr ""
-
-#: src/Settings.php:138
-msgid "Toggle the display of the old post notice."
-msgstr ""
-
-#: src/Settings.php:143
-msgid "Post types"
-msgstr ""
-
-#: src/Settings.php:144
-msgid "Choose which post types can show the notice. Posts are selected by default."
-msgstr ""
-
-#: src/Settings.php:149
-msgid "Notice"
-msgstr ""
-
-#. translators: 1: date placeholder, 2: post type placeholder.
-#: src/Settings.php:152
-#, php-format
-msgid "Enter the message to display on old content. Use %1$s to insert the date and %2$s to insert the singular post type label (for example, Post or Page)."
-msgstr ""
-
-#: src/Settings.php:160
-msgid "Days"
-msgstr ""
-
-#: src/Settings.php:161
-msgid "Set the number of days after which a post is considered old and the notice will appear."
-msgstr ""
-
-#: src/Settings.php:166
-msgid "Date"
-msgstr ""
-
-#: src/Settings.php:167
-msgid "Choose whether to base the notice on the post's published or last modified date."
-msgstr ""
-
-#: src/Settings.php:170
-msgid "Published date"
-msgstr ""
-
-#: src/Settings.php:171
-msgid "Modified date"
-msgstr ""
-
-#: src/Settings.php:176
-msgid "Position"
-msgstr ""
-
-#: src/Settings.php:177
-msgid "Select where the notice should appear within the post."
-msgstr ""
-
-#: src/Settings.php:180
-msgid "Before the content"
-msgstr ""
-
-#: src/Settings.php:181
-msgid "After the content"
-msgstr ""
-
-#: src/Settings.php:186
-msgid "Styling"
-msgstr ""
-
-#. translators: %s: class name.
-#: src/Settings.php:188
-#, php-format
-msgid "Select the styling type. The Default option applies basic styling using the colors defined below. Choose None to style the notice manually via CSS (targeting the %s class)."
-msgstr ""
-
-#: src/Settings.php:191
-msgid "Default"
-msgstr ""
-
-#: src/Settings.php:192
-msgid "None"
-msgstr ""
-
-#: src/Settings.php:197
-msgid "Background color"
-msgstr ""
-
-#: src/Settings.php:198
-msgid "Background color of the notice (applies when using the Default styling option)."
-msgstr ""
-
-#: src/Settings.php:203
-msgid "Text color"
-msgstr ""
-
-#: src/Settings.php:204
-msgid "Text color of the notice (applies when using the Default styling option)."
-msgstr ""
-
-#: src/Settings.php:406
+#: src/Settings.php:322
 msgid "Old Post Notice Settings"
 msgstr ""
 
-#: src/Settings.php:443
+#: src/Settings.php:353
 msgid "Settings"
+msgstr ""
+
+#. translators: %1$s: opening link tag to WordPress.org reviews, %2$s: closing link tag
+#: src/Settings.php:374
+#, php-format
+msgid "Like Old Post Notice? Leave a %1$s★★★★★%2$s review!"
+msgstr ""
+
+#. translators: %s: plugin version number
+#: src/Settings.php:395
+#, php-format
+msgid "Old Post Notice %s"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Failed to load settings. Please reload the page."
+msgstr ""
+
+#: assets/admin.js:1
+msgid "General"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Enable"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Toggle the display of the old post notice."
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Post types"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Choose which post types can show the notice. Posts are selected by default."
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Notice"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Enter the message to display on old content. Use [date] to insert the date and [post_type] to insert the singular post type label (for example, Post or Page)."
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Days"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Set the number of days after which a post is considered old and the notice will appear."
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Date"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Choose whether to base the notice on the post's published or last modified date."
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Published date"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Modified date"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Position"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Select where the notice should appear within the post."
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Before the content"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "After the content"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Appearance"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Styling"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "None leaves the notice unstyled. Use CSS targeting the .old-post-notice class to style it."
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Default applies basic styling using the colors below."
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Default"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "None"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Background color"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Background color of the notice."
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Text color"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Text color of the notice."
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Discard"
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Failed to save settings."
+msgstr ""
+
+#: assets/admin.js:1
+msgid "Save"
 msgstr ""

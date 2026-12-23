@@ -24,9 +24,9 @@ class Notice_Test extends Test_Case {
 	private function settings( array $overrides = array() ): array {
 		return array_merge(
 			array(
-				'enable'           => '1',
+				'enable'           => true,
 				'notice'           => 'This [post_type] is old [date].',
-				'days'             => '365',
+				'days'             => 365,
 				'date'             => 'published',
 				'position'         => 'before',
 				'styling'          => 'default',
@@ -114,7 +114,7 @@ class Notice_Test extends Test_Case {
 	 */
 	public function test_render_notice_returns_content_when_disabled(): void {
 		$this->stub_display_context();
-		$this->stub_settings( $this->settings( array( 'enable' => '0' ) ) );
+		$this->stub_settings( $this->settings( array( 'enable' => false ) ) );
 
 		$notice = new Notice();
 

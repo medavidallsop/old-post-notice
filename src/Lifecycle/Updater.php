@@ -4,6 +4,8 @@ declare( strict_types = 1 );
 
 namespace OPN\OldPostNotice\Lifecycle;
 
+use OPN\OldPostNotice\Settings;
+
 defined( 'ABSPATH' ) or exit;
 
 /**
@@ -64,6 +66,13 @@ class Updater {
 					$settings['post_types'] = array( 'post' );
 				}
 
+				update_option( 'old_post_notice_settings', $settings );
+			}
+
+			if ( version_compare( $version, '2.4.0', '<' ) && is_array( $settings ) ) {
+				// Store enable as a boolean and days as an integer for the React settings UI.
+				$settings['enable'] = Settings::normalize_enable( $settings['enable'] ?? false );
+				$settings['days']   = Settings::normalize_days( $settings['days'] ?? 365 );
 				update_option( 'old_post_notice_settings', $settings );
 			}
 		}
