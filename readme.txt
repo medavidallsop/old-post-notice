@@ -116,11 +116,11 @@ Please see [this documentation](https://wordpress.org/documentation/article/mana
 == Changelog ==
 
 = 2.4.0 - 0000-00-00 =
+* Add: Review request and plugin version in the settings page footer
 * Update: Replace the classic settings form with a React settings screen using WordPress admin components
-* Update: Raise the minimum WordPress version to 6.6
 * Update: Store the enable setting as a boolean and the days setting as an integer
-* New: Show a review request and plugin version in the settings page footer
 * Update: Hide the color options when styling is set to none, and describe the CSS class used for custom styling
+* Update: Raise the minimum WordPress version to 6.6
 
 = 2.3.1 - 2026-12-01 =
 * Fix: Output `[post_type]` placeholder in lowercase (e.g. "This post is old" instead of "This Post is old")
