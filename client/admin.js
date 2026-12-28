@@ -1,4 +1,10 @@
-import { createRoot, useEffect, useRef, useState } from '@wordpress/element';
+import {
+	createInterpolateElement,
+	createRoot,
+	useEffect,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import {
 	BaseControl,
 	Button,
@@ -37,6 +43,7 @@ function App() {
 	const [settings, setSettings] = useState(null);
 	const [savedSettings, setSavedSettings] = useState(null);
 	const [postTypes, setPostTypes] = useState([]);
+	const [hasDisplayFilter, setHasDisplayFilter] = useState(false);
 	const [isLoading, setIsLoading] = useState(true);
 	const [isSaving, setIsSaving] = useState(false);
 	const [notice, setNotice] = useState(null);
@@ -52,6 +59,7 @@ function App() {
 				setSettings(response.settings);
 				setSavedSettings(response.settings);
 				setPostTypes(response.postTypes || []);
+				setHasDisplayFilter(Boolean(response.hasDisplayFilter));
 				setIsLoading(false);
 			})
 			.catch((error) => {
@@ -131,6 +139,7 @@ function App() {
 				setSettings(response.settings);
 				setSavedSettings(response.settings);
 				setPostTypes(response.postTypes || postTypes);
+				setHasDisplayFilter(Boolean(response.hasDisplayFilter));
 				setNotice({
 					status: 'success',
 					message:
@@ -225,6 +234,18 @@ function App() {
 							/>
 						))}
 					</BaseControl>
+
+					{hasDisplayFilter && (
+						<Notice status="info" isDismissible={false}>
+							{createInterpolateElement(
+								__(
+									'The <code>old_post_notice_should_display</code> filter hook is currently active through custom code on your site. This means the notice may be hidden on some content that matches these settings.',
+									'old-post-notice'
+								),
+								{ code: <code /> }
+							)}
+						</Notice>
+					)}
 				</PanelBody>
 
 				<PanelBody

@@ -5,7 +5,7 @@
  * Description: Warn readers about outdated content by showing a customizable notice on old WordPress posts after a set number of days.
  * Author: David Allsop
  * Author URI: https://davidallsop.com
- * Version: 2.4.0
+ * Version: 2.5.0
  * Requires PHP: 7.4
  * Requires at least: 6.6
  * Domain Path: /i18n/languages/
@@ -58,7 +58,7 @@ if ( ! class_exists( 'Old_Post_Notice' ) ) {
 		 * @var string
 		 * @since 2.0.0
 		 */
-		public $version = '2.4.0';
+		public $version = '2.5.0';
 
 		/**
 		 * Main instance of the plugin.

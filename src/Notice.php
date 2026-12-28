@@ -110,7 +110,19 @@ class Notice {
 			return false;
 		}
 
-		return true;
+		/**
+		 * Filters whether the notice can be displayed on the current post.
+		 *
+		 * Runs after the plugin's own checks pass. Return false to hide the notice,
+		 * for example to limit it to certain categories. The age check still applies.
+		 *
+		 * @since 2.5.0
+		 *
+		 * @param bool     $should_display Whether the notice can be displayed. Default true.
+		 * @param \WP_Post $post           The current post.
+		 * @param array    $settings       The plugin settings.
+		 */
+		return (bool) apply_filters( 'old_post_notice_should_display', true, get_post(), $settings );
 	}
 
 	/**

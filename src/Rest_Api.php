@@ -87,8 +87,9 @@ class Rest_Api {
 	public function get_settings(): WP_REST_Response {
 		return new WP_REST_Response(
 			array(
-				'settings'  => Settings::get_settings(),
-				'postTypes' => Settings::get_post_types_for_ui(),
+				'settings'         => Settings::get_settings(),
+				'postTypes'        => Settings::get_post_types_for_ui(),
+				'hasDisplayFilter' => has_filter( 'old_post_notice_should_display' ),
 			),
 			200
 		);
@@ -114,9 +115,10 @@ class Rest_Api {
 
 		return new WP_REST_Response(
 			array(
-				'settings'  => Settings::get_settings(),
-				'postTypes' => Settings::get_post_types_for_ui(),
-				'message'   => __( 'Settings saved.', 'old-post-notice' ),
+				'settings'         => Settings::get_settings(),
+				'postTypes'        => Settings::get_post_types_for_ui(),
+				'hasDisplayFilter' => has_filter( 'old_post_notice_should_display' ),
+				'message'          => __( 'Settings saved.', 'old-post-notice' ),
 			),
 			200
 		);

@@ -2,7 +2,7 @@
 Contributors: medavidallsop
 Donate link: https://github.com/sponsors/medavidallsop
 Tags: outdated content, old posts, content notice, archive posts, post date
-Stable tag: 2.4.0
+Stable tag: 2.5.0
 Requires PHP: 7.4
 Requires at least: 6.6
 Tested up to: 7.2
@@ -79,6 +79,22 @@ Yes. That is the main purpose of the plugin. Write your own message (for example
 
 Yes. In settings, choose the post types that should display the notice. Posts are selected by default.
 
+= Can I limit the notice to certain categories? =
+
+Yes, with a small code snippet. Use the `old_post_notice_should_display` filter to decide whether the notice can appear on a given post. For example, to show the notice only on posts in the "news" and "tutorials" categories:
+
+```
+add_filter( 'old_post_notice_should_display', function ( $should_display, $post ) {
+	if ( 'post' === $post->post_type ) {
+		return $should_display && has_category( array( 'news', 'tutorials' ), $post );
+	}
+
+	return $should_display;
+}, 10, 2 );
+```
+
+Add the snippet to your child theme's `functions.php` file or with a code snippets plugin. The same filter can be used with tags, custom taxonomies, or specific posts. When the filter is in use, a message appears under the Post types setting.
+
 = Can the notice use the last modified date? =
 
 Yes. In settings, choose whether the age check and `[date]` placeholder use the published date or the last modified date.
@@ -114,6 +130,10 @@ Please see [this documentation](https://wordpress.org/support/article/managing-p
 Please see [this documentation](https://wordpress.org/documentation/article/manage-plugins/#updating-plugins).
 
 == Changelog ==
+
+= 2.5.0 - 0000-00-00 =
+* Add: `old_post_notice_should_display` filter to limit where the notice appears, for example by category
+* Add: Message under the Post types setting when the display filter is in use
 
 = 2.4.0 - 2026-12-23 =
 * Add: Review request and plugin version in the settings page footer

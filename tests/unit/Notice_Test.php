@@ -4,6 +4,7 @@ declare( strict_types = 1 );
 
 namespace OPN\OldPostNotice\Tests\Unit;
 
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use OPN\OldPostNotice\Notice;
 use stdClass;
@@ -63,6 +64,11 @@ class Notice_Test extends Test_Case {
 		Functions\when( 'in_the_loop' )->justReturn( $in_loop );
 		Functions\when( 'is_main_query' )->justReturn( $main_query );
 		Functions\when( 'get_post_type' )->justReturn( $post_type );
+
+		$post            = new stdClass();
+		$post->ID        = 1;
+		$post->post_type = $post_type;
+		Functions\when( 'get_post' )->justReturn( $post );
 	}
 
 	/**
@@ -115,6 +121,49 @@ class Notice_Test extends Test_Case {
 	public function test_render_notice_returns_content_when_disabled(): void {
 		$this->stub_display_context();
 		$this->stub_settings( $this->settings( array( 'enable' => false ) ) );
+
+		$notice = new Notice();
+
+		$this->assertSame( 'Post body', $notice->render_notice( 'Post body' ) );
+	}
+
+	/**
+	 * The display filter can hide the notice and receives the post and settings.
+	 *
+	 * @return void
+	 */
+	public function test_render_notice_returns_content_when_display_filter_returns_false(): void {
+		$this->stub_display_context();
+		$this->stub_settings( $this->settings() );
+
+		$received = array();
+		Filters\expectApplied( 'old_post_notice_should_display' )
+			->once()
+			->andReturnUsing(
+				static function ( $should_display, $post, $settings ) use ( &$received ) {
+					$received = array( $should_display, $post, $settings );
+					return false;
+				}
+			);
+
+		$notice = new Notice();
+
+		$this->assertSame( 'Post body', $notice->render_notice( 'Post body' ) );
+		$this->assertTrue( $received[0] );
+		$this->assertSame( 1, $received[1]->ID );
+		$this->assertSame( array( 'post' ), $received[2]['post_types'] );
+	}
+
+	/**
+	 * The display filter does not run when the plugin's own checks fail.
+	 *
+	 * @return void
+	 */
+	public function test_display_filter_is_skipped_when_notice_disabled(): void {
+		$this->stub_display_context();
+		$this->stub_settings( $this->settings( array( 'enable' => false ) ) );
+
+		Filters\expectApplied( 'old_post_notice_should_display' )->never();
 
 		$notice = new Notice();
 
