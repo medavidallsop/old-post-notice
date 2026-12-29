@@ -35,6 +35,15 @@ function settingsMatch(left, right) {
 }
 
 /**
+ * Scroll the settings page to the top so the save result notice is visible.
+ *
+ * @return {void}
+ */
+function scrollToNotice() {
+	window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/**
  * Old Post Notice settings app.
  *
  * @return {JSX.Element} Settings UI.
@@ -146,6 +155,7 @@ function App() {
 						response.message ||
 						__('Settings saved.', 'old-post-notice'),
 				});
+				scrollToNotice();
 			})
 			.catch((error) => {
 				setNotice({
@@ -154,6 +164,7 @@ function App() {
 						error?.message ||
 						__('Failed to save settings.', 'old-post-notice'),
 				});
+				scrollToNotice();
 			})
 			.finally(() => {
 				setIsSaving(false);
