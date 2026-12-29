@@ -6,6 +6,8 @@ namespace OPN\OldPostNotice\Tests\Unit;
 
 use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
+use DateTimeImmutable;
+use DateTimeZone;
 use OPN\OldPostNotice\Notice;
 use stdClass;
 
@@ -48,6 +50,24 @@ class Notice_Test extends Test_Case {
 	private function stub_settings( array $settings ): void {
 		Functions\when( 'esc_html__' )->returnArg( 1 );
 		Functions\when( 'get_option' )->justReturn( $settings );
+	}
+
+	/**
+	 * Stub the site timezone and current time used by the age check.
+	 *
+	 * @param string $timezone Timezone identifier.
+	 * @param string $now      Current site time.
+	 * @return void
+	 */
+	private function stub_site_time( string $timezone = 'UTC', string $now = 'now' ): void {
+		$zone = new DateTimeZone( $timezone );
+
+		Functions\when( 'wp_timezone' )->justReturn( $zone );
+		Functions\when( 'current_datetime' )->alias(
+			static function () use ( $zone, $now ) {
+				return new DateTimeImmutable( $now, $zone );
+			}
+		);
 	}
 
 	/**
@@ -135,6 +155,8 @@ class Notice_Test extends Test_Case {
 	public function test_render_notice_returns_content_when_display_filter_returns_false(): void {
 		$this->stub_display_context();
 		$this->stub_settings( $this->settings() );
+		$this->stub_site_time();
+		Functions\when( 'get_the_date' )->justReturn( '2020-01-01' );
 
 		$received = array();
 		Filters\expectApplied( 'old_post_notice_should_display' )
@@ -178,11 +200,39 @@ class Notice_Test extends Test_Case {
 	public function test_render_notice_returns_content_when_post_not_old_enough(): void {
 		$this->stub_display_context();
 		$this->stub_settings( $this->settings() );
-		Functions\when( 'get_the_date' )->justReturn( gmdate( 'Y-m-d' ) );
+		$this->stub_site_time( 'UTC', '2026-12-29 12:00:00' );
+		Functions\when( 'get_the_date' )->justReturn( '2026-12-29' );
 
 		$notice = new Notice();
 
 		$this->assertSame( 'Post body', $notice->render_notice( 'Post body' ) );
+	}
+
+	/**
+	 * Age is decided in the site timezone, not UTC.
+	 *
+	 * @return void
+	 */
+	public function test_render_notice_uses_site_timezone_for_age(): void {
+		$this->stub_display_context();
+		$this->stub_settings( $this->settings( array( 'days' => 1 ) ) );
+		$this->stub_site_time( 'Pacific/Auckland', '2026-01-01 00:30:00' );
+		$this->stub_post_type_label( 'Post' );
+		Functions\when( 'get_the_date' )->alias(
+			static function ( $format = null ) {
+				return null === $format ? 'December 31, 2025' : '2025-12-31';
+			}
+		);
+		Functions\when( 'wp_kses_post' )->returnArg( 1 );
+		Functions\when( 'wpautop' )->alias(
+			static function ( $text ) {
+				return '<p>' . $text . '</p>';
+			}
+		);
+
+		$notice = new Notice();
+
+		$this->assertStringContainsString( 'role="note"', $notice->render_notice( 'Post body' ) );
 	}
 
 	/**
@@ -193,6 +243,7 @@ class Notice_Test extends Test_Case {
 	public function test_render_notice_prepends_notice_when_position_before(): void {
 		$this->stub_display_context();
 		$this->stub_settings( $this->settings( array( 'position' => 'before' ) ) );
+		$this->stub_site_time();
 		$this->stub_post_type_label( 'Post' );
 		Functions\when( 'get_the_date' )->alias(
 			static function ( $format = null ) {
@@ -229,6 +280,7 @@ class Notice_Test extends Test_Case {
 				)
 			)
 		);
+		$this->stub_site_time();
 		$this->stub_post_type_label( 'Page' );
 		Functions\when( 'get_the_date' )->alias(
 			static function ( $format = null ) {
@@ -257,6 +309,7 @@ class Notice_Test extends Test_Case {
 	public function test_render_notice_appends_notice_when_position_after(): void {
 		$this->stub_display_context();
 		$this->stub_settings( $this->settings( array( 'position' => 'after' ) ) );
+		$this->stub_site_time();
 		$this->stub_post_type_label( 'Post' );
 		Functions\when( 'get_the_date' )->alias(
 			static function ( $format = null ) {
@@ -298,6 +351,7 @@ class Notice_Test extends Test_Case {
 	 */
 	public function test_get_notice_uses_modified_date_when_configured(): void {
 		$this->stub_settings( $this->settings( array( 'date' => 'modified' ) ) );
+		$this->stub_site_time();
 		$this->stub_post_type_label( 'Post' );
 		Functions\when( 'get_post_type' )->justReturn( 'post' );
 		Functions\expect( 'get_the_modified_date' )
@@ -329,6 +383,7 @@ class Notice_Test extends Test_Case {
 	 */
 	public function test_get_notice_omits_inline_styles_when_styling_none(): void {
 		$this->stub_settings( $this->settings( array( 'styling' => 'none' ) ) );
+		$this->stub_site_time();
 		$this->stub_post_type_label( 'Post' );
 		Functions\when( 'get_post_type' )->justReturn( 'post' );
 		Functions\when( 'get_the_date' )->alias(
@@ -346,6 +401,6 @@ class Notice_Test extends Test_Case {
 		$notice = new Notice();
 		$html   = $notice->get_notice();
 
-		$this->assertSame( '<div class="old-post-notice"><p>This post is old January 1, 2020.</p></div>', $html );
+		$this->assertSame( '<div class="old-post-notice" role="note"><p>This post is old January 1, 2020.</p></div>', $html );
 	}
 }

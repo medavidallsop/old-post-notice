@@ -80,15 +80,14 @@ class Enqueues {
 			return;
 		}
 
-		$settings  = Settings::get_settings();
-		$styling   = $settings['styling'];
-		$post_type = get_post_type();
+		$settings = Settings::get_settings();
 
-		if ( true !== $settings['enable'] || 'none' === $styling ) {
+		if ( 'none' === $settings['styling'] ) {
 			return;
 		}
 
-		if ( ! is_string( $post_type ) || ! in_array( $post_type, $settings['post_types'], true ) ) {
+		// Load the stylesheet only when this post will show the notice.
+		if ( ! Notice::current_post_can_show_notice() ) {
 			return;
 		}
 
