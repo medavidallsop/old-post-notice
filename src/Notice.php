@@ -81,7 +81,7 @@ class Notice {
 		$inline_styles = $this->get_inline_styles( $settings );
 
 		// Build the notice HTML.
-		$notice_html = '<div class="old-post-notice"' . $inline_styles . '>' . $notice_text . '</div>';
+		$notice_html = '<div class="old-post-notice" role="note"' . ( '' !== $inline_styles ? ' ' . $inline_styles : '' ) . '>' . $notice_text . '</div>';
 
 		return $notice_html;
 	}
@@ -98,6 +98,18 @@ class Notice {
 			return false;
 		}
 
+		return self::current_post_can_show_notice();
+	}
+
+	/**
+	 * Check whether the current post qualifies for the notice.
+	 *
+	 * Safe to call before the loop, including when deciding whether to load public CSS.
+	 *
+	 * @return bool True if the current post qualifies, false otherwise.
+	 * @since 2.5.0
+	 */
+	public static function current_post_can_show_notice(): bool {
 		$settings  = Settings::get_settings();
 		$post_type = get_post_type();
 
@@ -110,7 +122,23 @@ class Notice {
 			return false;
 		}
 
-		return true;
+		if ( ! self::is_post_old_enough( $settings ) ) {
+			return false;
+		}
+
+		/**
+		 * Filters whether the notice can be displayed on the current post.
+		 *
+		 * Runs after the plugin's own checks pass, including the age check.
+		 * Return false to hide the notice, for example to limit it to certain categories.
+		 *
+		 * @since 2.5.0
+		 *
+		 * @param bool     $should_display Whether the notice can be displayed. Default true.
+		 * @param \WP_Post $post           The current post.
+		 * @param array    $settings       The plugin settings.
+		 */
+		return (bool) apply_filters( 'old_post_notice_should_display', true, get_post(), $settings );
 	}
 
 	/**
@@ -129,7 +157,16 @@ class Notice {
 			return false;
 		}
 
-		return strtotime( $date ) < strtotime( '-' . $settings['days'] . ' days' );
+		// Post dates are in the site timezone. Compare them there instead of with strtotime(), which uses UTC.
+		$post_date = date_create_immutable( $date . ' 00:00:00', wp_timezone() );
+
+		if ( false === $post_date ) {
+			return false;
+		}
+
+		$cutoff = current_datetime()->modify( '-' . (int) $settings['days'] . ' days' );
+
+		return $post_date < $cutoff;
 	}
 
 	/**

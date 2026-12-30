@@ -5,6 +5,8 @@ declare( strict_types = 1 );
 namespace OPN\OldPostNotice\Tests\Unit;
 
 use Brain\Monkey\Functions;
+use DateTimeImmutable;
+use DateTimeZone;
 use OPN\OldPostNotice\Enqueues;
 
 /**
@@ -175,6 +177,10 @@ class Enqueues_Test extends Test_Case {
 			)
 		);
 		Functions\when( 'get_post_type' )->justReturn( 'post' );
+		Functions\when( 'get_post' )->justReturn( new \stdClass() );
+		Functions\when( 'get_the_date' )->justReturn( '2020-01-01' );
+		Functions\when( 'wp_timezone' )->justReturn( new DateTimeZone( 'UTC' ) );
+		Functions\when( 'current_datetime' )->justReturn( new DateTimeImmutable( '2026-12-29 12:00:00', new DateTimeZone( 'UTC' ) ) );
 		Functions\expect( 'wp_enqueue_style' )
 			->once()
 			->with(
@@ -183,6 +189,31 @@ class Enqueues_Test extends Test_Case {
 				array(),
 				$asset['version']
 			);
+
+		$enqueues = new Enqueues();
+		$enqueues->enqueue_public_assets();
+	}
+
+	/**
+	 * Public CSS is skipped when the current post is not old enough.
+	 *
+	 * @return void
+	 */
+	public function test_enqueue_public_assets_skips_when_post_not_old_enough(): void {
+		Functions\when( 'is_singular' )->justReturn( true );
+		Functions\when( 'esc_html__' )->returnArg( 1 );
+		Functions\when( 'get_option' )->justReturn(
+			array(
+				'enable'     => true,
+				'styling'    => 'default',
+				'post_types' => array( 'post' ),
+			)
+		);
+		Functions\when( 'get_post_type' )->justReturn( 'post' );
+		Functions\when( 'get_the_date' )->justReturn( '2026-12-29' );
+		Functions\when( 'wp_timezone' )->justReturn( new DateTimeZone( 'UTC' ) );
+		Functions\when( 'current_datetime' )->justReturn( new DateTimeImmutable( '2026-12-29 12:00:00', new DateTimeZone( 'UTC' ) ) );
+		Functions\expect( 'wp_enqueue_style' )->never();
 
 		$enqueues = new Enqueues();
 		$enqueues->enqueue_public_assets();
