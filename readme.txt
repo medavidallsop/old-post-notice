@@ -131,7 +131,7 @@ Please see [this documentation](https://wordpress.org/documentation/article/mana
 
 == Changelog ==
 
-= 2.5.0 - 0000-00-00 =
+= 2.5.0 - 2026-12-30 =
 * Add: `old_post_notice_should_display` filter to limit where the notice appears, for example by category
 * Add: Message under the Post types setting when the display filter is in use
 * Update: Scroll to the top after saving settings so the result notice is visible
